@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
                     Greeting(
                         name = "Android",
                         modifier = Modifier.padding(innerPadding)
-                        // Dmitrys linje av kode for oblig
+                        //Elises kommentar
                     )
                 }
             }
