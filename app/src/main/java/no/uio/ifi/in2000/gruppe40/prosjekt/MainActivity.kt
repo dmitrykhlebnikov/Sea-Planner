@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                         //Elises kommentar
                         //Dzhaners kommentar
+                        //daniel kommentar
                     )
                 }
             }
