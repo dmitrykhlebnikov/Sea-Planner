@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
                         //Dzhaners kommentar
                         //daniel kommentar
                         //Sakariye Kommentar
+                        //Ljavdris kommentar
                     )
                 }
             }
