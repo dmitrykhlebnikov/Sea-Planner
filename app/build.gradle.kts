@@ -2,6 +2,10 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+
+    //Google maps plug-in
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
+
 }
 
 android {
@@ -56,4 +60,12 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    //google maps dependency:
+    implementation("com.google.android.gms:play-services-maps:19.1.0")
+    //enda en dependency for google maps
+    implementation("androidx.fragment:fragment-ktx:1.6.2")
+
+    // en annen mainActivity greie for Google maps
+    implementation(libs.androidx.appcompat)
 }
