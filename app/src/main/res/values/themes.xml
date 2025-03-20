@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.Gruppe_40_prosjekt" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- endrer denne slik at google maps funker-->
+    <style name="Theme.Gruppe_40_prosjekt" parent="Theme.AppCompat.Light.DarkActionBar" />
 </resources>
