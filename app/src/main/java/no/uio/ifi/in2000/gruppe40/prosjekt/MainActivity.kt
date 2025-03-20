@@ -4,13 +4,33 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.Gruppe_40_prosjektTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,35 +39,63 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Gruppe_40_prosjektTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                        //Elises kommentar
-                        //Dzhaners kommentar
-                        //daniel kommentar
-                        //Sakariye Kommentar
-                        //Ljavdris kommentar
-                    )
-                }
+                AppBar()
             }
         }
     }
 }
 
 @Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+fun AppBar(modifier: Modifier = Modifier){
+    Scaffold(
+        bottomBar = {
+            BottomAppBar(
+                containerColor = Color(0xFF87CEEB)
+            ){
+                BottomBarContent()
+            }
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Lakers in 5", fontSize = 24.sp)
+        }
+    }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun GreetingPreview() {
-    Gruppe_40_prosjektTheme {
-        Greeting("Android")
+fun BottomBarContent(){
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
+        BottomBarButton(R.drawable.day_partial_cloud, onClick = { /* Handle Profile click */ })
+        BottomBarButton(R.drawable.home_removebg_preview, onClick = { /* Handle Profile click */ })
+        BottomBarButton(R.drawable.warning , onClick = { /* Handle Profile click */ })
+    }
+}
+
+
+@Composable
+fun BottomBarButton(iconRes: Int, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .background(Color(0xFF87CEEB), shape = RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(vertical = 8.dp, horizontal = 16.dp)
+    ) {
+        Image(
+            painter = painterResource(id = iconRes),
+            contentDescription = "ikoner",
+            modifier = Modifier.size(36.dp)
+        )
     }
 }
  */
