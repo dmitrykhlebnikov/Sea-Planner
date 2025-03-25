@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
+import WeatherScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Gruppe_40_prosjektTheme {
-                WeatherScreen()
+               WeatherScreen()
             }
         }
     }

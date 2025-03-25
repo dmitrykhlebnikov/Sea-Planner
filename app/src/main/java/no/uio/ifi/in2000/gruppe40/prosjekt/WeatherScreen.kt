@@ -1,5 +1,3 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
-
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,17 +12,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.R
 
 @Composable
 fun WeatherScreen() {
     val weatherData = listOf(
-        WeatherDay("Monday 25 March", "13° / 6°", R.drawable.sun, "5 m/s"),
-        WeatherDay("Tuesday 26 March", "12° / 2°", R.drawable.day_partial_cloud, "3 m/s"),
-        WeatherDay("Wednesday 27 March", "13° / 3°", R.drawable.cloudy_1_, "3 m/s")
+        WeatherDay("Mandag 24 Mars", "13° / 6°", R.drawable.sun, "5 m/s", R.drawable.windy),
+        WeatherDay("Tirsdag 25 Mars", "12° / 2°", R.drawable.day_partial_cloud, "3 m/s", R.drawable.windy),
+        WeatherDay("Onsdag 26 Mars", "13° / 3°", R.drawable.cloudy_1_, "3 m/s", R.drawable.windy)
     )
     var selectedDay by remember { mutableStateOf<WeatherDay?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text("Værvarsel", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
 
@@ -40,7 +39,7 @@ fun WeatherScreen() {
     }
 }
 
-data class WeatherDay(val date: String, val temperature: String, val icon: Int, val wind: String)
+data class WeatherDay(val date: String, val temperature: String, val icon: Int, val wind: String, val windIcon: Int)
 
 @Composable
 fun WeatherItem(day: WeatherDay, onClick: () -> Unit) {
@@ -50,13 +49,17 @@ fun WeatherItem(day: WeatherDay, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Image(painter = painterResource(id = day.icon), contentDescription = null, modifier = Modifier.size(24.dp))
+            Image(painter = painterResource(id = day.icon), contentDescription = null, modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(day.date, fontSize = 18.sp)
+            Text(day.date, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(day.temperature, fontSize = 18.sp, color = Color.Red)
-            Text(day.wind, fontSize = 14.sp, color = Color.Gray)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(painter = painterResource(id = day.windIcon), contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(day.wind, fontSize = 14.sp, color = Color.Gray)
+            }
         }
     }
     Divider()
@@ -67,30 +70,47 @@ fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(modifier = Modifier.fillMaxWidth().padding(16.dp), shape = MaterialTheme.shapes.medium) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text("Details for ${day.date}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("${day.date}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text("Tid", fontWeight = FontWeight.SemiBold)
+                    Text("Vær", fontWeight = FontWeight.SemiBold)
+                    Text("Temp.", fontWeight = FontWeight.SemiBold)
+                    Text("Nedbør mm", fontWeight = FontWeight.SemiBold)
+                    Text("Vind(kast) m/s", fontWeight = FontWeight.SemiBold)
+                }
                 val hourlyData = listOf(
-                    "12:00 - 9°",
-                    "13:00 - 10°",
-                    "14:00 - 11°",
-                    "15:00 - 12°",
-                    "16:00 - 13°",
-                    "17:00 - 13°",
-                    "18:00 - 12°",
-                    "19:00 - 10°",
-                    "20:00 - 9°",
-                    "21:00 - 7°",
-                    "22:00 - 7°",
-                    "23:00 - 6°"
+                    HourlyWeather("12:00", R.drawable.sun, "9°", "0 mm", "3 m/s"),
+                    HourlyWeather("13:00", R.drawable.cloudy_1_, "10°", "0 mm", "3 m/s"),
+                    HourlyWeather("14:00", R.drawable.sun, "11°", "0 mm", "3 m/s"),
+                    HourlyWeather("15:00", R.drawable.sun, "12°", "0 mm", "3 m/s"),
+                    HourlyWeather("16:00", R.drawable.cloudy_1_, "13°", "0 mm", "2 m/s"),
+                    HourlyWeather("17:00", R.drawable.day_partial_cloud, "13°", "0 mm", "2 m/s"),
+                    HourlyWeather("18:00", R.drawable.day_partial_cloud, "12°", "0 mm", "2 m/s")
                 )
                 hourlyData.forEach { hour ->
-                    Text(hour, fontSize = 16.sp)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(hour.time)
+                        Image(painter = painterResource(id = hour.icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(hour.temperature)
+                        Text(hour.rain)
+                        Text(hour.wind)
+                    }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
-                    Text("Close")
+                    Text("Lukk")
                 }
             }
         }
     }
 }
+
+data class HourlyWeather(val time: String, val icon: Int, val temperature: String, val rain: String, val wind: String)
