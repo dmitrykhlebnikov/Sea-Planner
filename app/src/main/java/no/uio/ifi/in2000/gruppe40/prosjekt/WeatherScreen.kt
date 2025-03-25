@@ -24,8 +24,8 @@ fun WeatherScreen() {
     )
     var selectedDay by remember { mutableStateOf<WeatherDay?>(null) }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Weather Forecast", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
+        Text("Værvarsel", fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.height(8.dp))
 
         LazyColumn {

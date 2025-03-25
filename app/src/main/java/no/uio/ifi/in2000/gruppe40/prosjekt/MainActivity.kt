@@ -1,33 +1,22 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.AppNavigator
-
-/*
-class MainActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        val mapScreen = MapScreen(this)
-        mapScreen.setupMap()
-    }
-}*/
+import androidx.activity.enableEdgeToEdge
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.Gruppe_40_prosjektTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            AppNavigator()
+            Gruppe_40_prosjektTheme {
+                WeatherScreen()
+            }
         }
     }
 }
-
-
-
-
-
 
 
 
