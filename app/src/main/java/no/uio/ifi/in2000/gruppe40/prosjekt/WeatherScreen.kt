@@ -68,7 +68,9 @@ fun WeatherItem(day: WeatherDay, onClick: () -> Unit) {
 @Composable
 fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(modifier = Modifier.fillMaxWidth().padding(16.dp), shape = MaterialTheme.shapes.medium) {
+        Surface(modifier = Modifier
+            .fillMaxSize()
+            .padding(8.dp), shape = MaterialTheme.shapes.medium) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("${day.date}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
