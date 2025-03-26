@@ -1,5 +1,9 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.rememberCameraPositionState
 import no.uio.ifi.in2000.gruppe40.prosjekt.MapView
 
 @Composable
@@ -85,18 +96,6 @@ fun HomeScreen() {
                         )
                     }
                 }
-            }
-
-            //posisjonsknapp
-            Button(
-                onClick = { /* Legg til funksjonalitet for posisjon */ },
-                modifier = Modifier.align(Alignment.CenterVertically)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.LocationOn,
-                    contentDescription = "Posisjon",
-                    tint = Color.White
-                )
             }
         }
 

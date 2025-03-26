@@ -62,32 +62,12 @@ fun MapView() {
         }
     }
 
-    fun moveToUserLocation() {
+    LaunchedEffect(Unit) {
         if (ContextCompat.checkSelfPermission(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
         ) {
-            val locationRequest = com.google.android.gms.location.LocationRequest.Builder(
-                com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, 1000
-            ).setWaitForAccurateLocation(true)
-                .setMinUpdateIntervalMillis(500)
-                .setMaxUpdateDelayMillis(1000)
-                .build()
-
-            val locationCallback = object : com.google.android.gms.location.LocationCallback() {
-                override fun onLocationResult(locationResult: com.google.android.gms.location.LocationResult) {
-                    locationResult.lastLocation?.let { location ->
-                        val userLatLng = LatLng(location.latitude, location.longitude)
-                        cameraPositionState.move(CameraUpdateFactory.newLatLngZoom(userLatLng, 15f))
-                    }
-
-                    // Remove the callback after the first update
-                    LocationServices.getFusedLocationProviderClient(context).removeLocationUpdates(this)
-                }
-            }
-
-            val locationProvider = LocationServices.getFusedLocationProviderClient(context)
-            locationProvider.requestLocationUpdates(locationRequest, locationCallback, null)
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
         } else {
             locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
@@ -103,15 +83,6 @@ fun MapView() {
             properties = mapProperties,
             cameraPositionState = cameraPositionState
         )
-
-        /*
-        Button(
-            onClick = { moveToUserLocation() },
-            modifier = Modifier.padding(16.dp)
-        ) {
-            Text("Go to My Location")
-        }
-         */
     }
 }
 
