@@ -49,7 +49,7 @@ fun BottomNavigationBar(navController: NavHostController) {
             onClick = { navController.navigate("weather") },
             icon = {
                 Icon(
-                    painter = painterResource(R.drawable.cloudy),
+                    painter = painterResource(R.drawable.day_partial_cloud),
                     contentDescription = "Vær",
                     modifier = Modifier.size(24.dp)
                 )

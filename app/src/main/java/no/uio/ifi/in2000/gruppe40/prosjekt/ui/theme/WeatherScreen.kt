@@ -20,7 +20,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 fun WeatherScreen() {
     val weatherData = listOf(
         WeatherDay("Mandag 24 Mars", "13° / 6°", R.drawable.sun, "5 m/s", R.drawable.windy),
-        WeatherDay("Tirsdag 25 Mars", "12° / 2°", R.drawable.partial_cloud, "3 m/s", R.drawable.windy),
+        WeatherDay("Tirsdag 25 Mars", "12° / 2°", R.drawable.day_partial_cloud, "3 m/s", R.drawable.windy),
         WeatherDay("Onsdag 26 Mars", "13° / 3°", R.drawable.cloudy_1_, "3 m/s", R.drawable.windy)
     )
     var selectedDay by remember { mutableStateOf<WeatherDay?>(null) }
@@ -90,8 +90,8 @@ fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
                     HourlyWeather("14:00", R.drawable.sun, "11°", "0 mm", "3 m/s"),
                     HourlyWeather("15:00", R.drawable.sun, "12°", "0 mm", "3 m/s"),
                     HourlyWeather("16:00", R.drawable.cloudy_1_, "13°", "0 mm", "2 m/s"),
-                    HourlyWeather("17:00", R.drawable.partial_cloud, "13°", "0 mm", "2 m/s"),
-                    HourlyWeather("18:00", R.drawable.partial_cloud, "12°", "0 mm", "2 m/s"),
+                    HourlyWeather("17:00", R.drawable.day_partial_cloud, "13°", "0 mm", "2 m/s"),
+                    HourlyWeather("18:00", R.drawable.day_partial_cloud, "12°", "0 mm", "2 m/s"),
                     HourlyWeather("18:00", R.drawable.heavy_rain, "6°", "25 mm", "5 m/s"),
                     HourlyWeather("18:00", R.drawable.heavy_rain, "6°", "30 mm", "4 m/s")
                 )
