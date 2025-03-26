@@ -69,7 +69,7 @@ fun WeatherItem(day: WeatherDay, onClick: () -> Unit) {
 fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .padding(8.dp), shape = MaterialTheme.shapes.medium) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("${day.date}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
