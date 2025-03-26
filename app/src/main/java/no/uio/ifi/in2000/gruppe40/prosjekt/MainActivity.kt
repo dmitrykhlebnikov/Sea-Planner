@@ -1,16 +1,7 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
+/*
 import android.os.Bundle
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.google.android.gms.maps.CameraUpdate
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.GoogleMapOptions
@@ -49,6 +40,19 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
         val bergen = LatLng(60.405892, 5.273913)
         map?.moveCamera(CameraUpdateFactory.newLatLngZoom(bergen,12f))
+    }
+}*/
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val mapScreen = MapScreen(this)
+        mapScreen.setupMap()
     }
 }
 
