@@ -18,7 +18,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import no.uio.ifi.in2000.gruppe40.prosjekt.MapScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 
 @Composable
@@ -33,7 +32,7 @@ fun AppNavigator() {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { MapScreen() }
+            composable("home") { HomeScreen() }
             composable("notifications") { NotificationScreen() }
             composable("weather") { WeatherScreen() }
         }

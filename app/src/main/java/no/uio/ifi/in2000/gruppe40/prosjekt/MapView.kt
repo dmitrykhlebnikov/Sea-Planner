@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
-import android.os.Bundle
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,7 +41,7 @@ class MapScreen(private val activity: AppCompatActivity) : OnMapReadyCallback {
 }*/
 
 @Composable
-fun MapScreen() {
+fun MapView() {
     val context = LocalContext.current
     var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
 
@@ -105,13 +104,14 @@ fun MapScreen() {
             cameraPositionState = cameraPositionState
         )
 
-
+        /*
         Button(
             onClick = { moveToUserLocation() },
             modifier = Modifier.padding(16.dp)
         ) {
             Text("Go to My Location")
         }
+         */
     }
 }
 

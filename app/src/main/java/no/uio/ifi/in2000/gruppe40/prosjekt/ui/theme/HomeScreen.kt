@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import no.uio.ifi.in2000.gruppe40.prosjekt.MapView
 
 @Composable
 fun HomeScreen() {
@@ -99,6 +100,10 @@ fun HomeScreen() {
             }
         }
 
-        //kart her
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            MapView()
+        }
     }
 }
