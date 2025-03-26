@@ -105,13 +105,13 @@ fun MapScreen() {
             cameraPositionState = cameraPositionState
         )
 
-        /*
+
         Button(
             onClick = { moveToUserLocation() },
             modifier = Modifier.padding(16.dp)
         ) {
             Text("Go to My Location")
-        }*/
+        }
     }
 }
 
