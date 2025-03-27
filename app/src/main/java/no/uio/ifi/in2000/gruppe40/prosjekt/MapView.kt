@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
@@ -21,10 +22,12 @@ import com.google.maps.android.compose.*
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherPoint
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherViewModel
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
+/*
 @Composable
 fun MapView(selectedOption: String) {
     val context = LocalContext.current
@@ -63,6 +66,54 @@ fun MapView(selectedOption: String) {
 
             // Draw arrows for wind and current
             if (selectedOption == "vind" || selectedOption == "strøm") {
+                weatherData.arrows.forEach { arrow ->
+                    Polyline(
+                        points = arrow.path,
+                        color = Color.Red,
+                        width = 5f
+                    )
+                }
+            }
+        }
+    }
+}*/
+
+
+@Composable
+fun MapView() {
+    val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
+    val weatherData by viewModel.weatherData
+    val context = LocalContext.current
+    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
+
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Bottom,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        GoogleMap(
+            modifier = Modifier.weight(1f),
+            properties = mapProperties,
+            cameraPositionState = cameraPositionState
+        ) {
+            // Draw heatmaps for rain and wave height
+            if (viewModel.selectedOption.value == "nedbør" || viewModel.selectedOption.value == "bølgehøyde") {
+                weatherData.points.forEach { point ->
+                    Circle(
+                        center = point.latLng,
+                        radius = 250.0,
+                        fillColor = Color(0x550000FF),
+                        strokeWidth = 0f
+                    )
+                }
+            }
+
+            // Draw arrows for wind and current
+            if (viewModel.selectedOption.value == "vind" || viewModel.selectedOption.value == "strøm") {
                 weatherData.arrows.forEach { arrow ->
                     Polyline(
                         points = arrow.path,
