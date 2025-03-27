@@ -14,15 +14,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 
+
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()
+
+    val viewModel: WeatherViewModel = viewModel()
 
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }

@@ -37,6 +37,25 @@ fun MapView(selectedOption: String) {
         position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
     }
 
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        } else {
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
     // Ensure new data is generated when selection changes
     val weatherData by produceState(initialValue = WeatherData(emptyList(), emptyList()), selectedOption) {
         value = generateRandomWeatherData(selectedOption)
@@ -80,9 +99,9 @@ fun MapView(selectedOption: String) {
 
 
 @Composable
-fun MapView() {
+fun MapView(selectedOption: String) {
     val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
-    val weatherData by viewModel.weatherData
+    //val weatherData by viewModel.weatherData
     val context = LocalContext.current
     var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
 
@@ -109,6 +128,10 @@ fun MapView() {
         }
     }
 
+    val weatherData by produceState(initialValue = WeatherData(emptyList(), emptyList()), selectedOption) {
+        value = generateRandomWeatherData(selectedOption)
+    }
+
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
@@ -120,7 +143,7 @@ fun MapView() {
             cameraPositionState = cameraPositionState
         ) {
             // Draw heatmaps for rain and wave height
-            if (viewModel.selectedOption.value == "nedbør" || viewModel.selectedOption.value == "bølgehøyde") {
+            if (viewModel.selectedOption == "nedbør" || viewModel.selectedOption == "bølgehøyde") {
                 weatherData.points.forEach { point ->
                     Circle(
                         center = point.latLng,
@@ -132,7 +155,7 @@ fun MapView() {
             }
 
             // Draw arrows for wind and current
-            if (viewModel.selectedOption.value == "vind" || viewModel.selectedOption.value == "strøm") {
+            if (viewModel.selectedOption == "vind" || viewModel.selectedOption == "strøm") {
                 weatherData.arrows.forEach { arrow ->
                     Polyline(
                         points = arrow.path,

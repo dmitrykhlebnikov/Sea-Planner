@@ -114,7 +114,8 @@ fun HomeScreen() {
     val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
-    val selectedOption by viewModel.selectedOption
+    //val selectedOption by viewModel.selectedOption
+    val selectedOption = viewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
 
     Column(
@@ -166,7 +167,7 @@ fun HomeScreen() {
         Spacer(modifier = Modifier.height(16.dp))
 
         Box(modifier = Modifier.fillMaxSize()) {
-            MapView()
+            MapView(selectedOption)
         }
     }
 }
