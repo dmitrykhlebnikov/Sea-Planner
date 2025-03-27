@@ -102,7 +102,7 @@ fun HomeScreen() {
         Spacer(modifier = Modifier.height(16.dp))
 
         Box(modifier = Modifier.fillMaxSize()) {
-            MapView()
+            MapView(selectedOption)
         }
     }
 }
