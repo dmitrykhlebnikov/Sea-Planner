@@ -33,7 +33,7 @@ fun AppNavigator() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable("home") { HomeScreen() }
-            composable("notifications") { NotificationScreen() }
+            composable("notifications") { NotificationScreen2() }
             composable("weather") { WeatherScreen() }
         }
     }

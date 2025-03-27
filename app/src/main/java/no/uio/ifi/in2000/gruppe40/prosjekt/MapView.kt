@@ -5,40 +5,13 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
-
-
-/*
-class MapScreen(private val activity: AppCompatActivity) : OnMapReadyCallback {
-    private lateinit var map: GoogleMap
-
-    fun setupMap() {
-        val options = GoogleMapOptions().mapId("f76a3359b8f9f0dd")
-        val mapFragment = SupportMapFragment.newInstance(options)
-
-        activity.supportFragmentManager.beginTransaction()
-            .replace(R.id.map_fragment, mapFragment)
-            .commit()
-
-        mapFragment.getMapAsync(this)
-    }
-
-    override fun onMapReady(kart: GoogleMap) {
-        map = kart
-        val bergen = LatLng(60.405892, 5.273913)
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(bergen, 12f))
-    }
-}*/
 
 @Composable
 fun MapView() {
@@ -51,8 +24,6 @@ fun MapView() {
             LatLng(60.405892, 5.273913), 12f
         )
     }
-
-    //val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()

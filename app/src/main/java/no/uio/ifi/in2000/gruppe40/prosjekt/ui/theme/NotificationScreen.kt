@@ -54,20 +54,20 @@ fun NotificationScreen() {
     // dummy data
     val notifications = remember {
         mutableStateListOf(
-            NotificationData("Varsel 1", "10:30", "New message from admin."),
-            NotificationData("Varsel 2", "12:45", "Weather update: Rain in the afternoon."),
-            NotificationData("Varsel 3", "14:00", "App update available."),
-            NotificationData("Varsel 4", "16:20", "Don't forget to update your profile."),
-            NotificationData("Varsel 5", "10:30", "abc"),
-            NotificationData("Varsel 6", "12:45", "def"),
-            NotificationData("Varsel 7", "14:00", "ghi"),
-            NotificationData("Varsel 8", "10:30", "jkl"),
-            NotificationData("Varsel 9", "12:45", "mno"),
-            NotificationData("Varsel 10", "14:00", "pqr"),
+            NotificationDataDummy("Varsel 1", "10:30", "New message from admin."),
+            NotificationDataDummy("Varsel 2", "12:45", "Weather update: Rain in the afternoon."),
+            NotificationDataDummy("Varsel 3", "14:00", "App update available."),
+            NotificationDataDummy("Varsel 4", "16:20", "Don't forget to update your profile."),
+            NotificationDataDummy("Varsel 5", "10:30", "abc"),
+            NotificationDataDummy("Varsel 6", "12:45", "def"),
+            NotificationDataDummy("Varsel 7", "14:00", "ghi"),
+            NotificationDataDummy("Varsel 8", "10:30", "jkl"),
+            NotificationDataDummy("Varsel 9", "12:45", "mno"),
+            NotificationDataDummy("Varsel 10", "14:00", "pqr"),
         )
     }
 
-    var selectedNotification by remember { mutableStateOf<NotificationData?>(null) }
+    var selectedNotification by remember { mutableStateOf<NotificationDataDummy?>(null) }
 
     fun resetNotifications() {
         notifications.forEachIndexed { index, notification ->
@@ -130,7 +130,7 @@ fun NotificationScreen() {
 }
 
 @Composable
-fun NotificationItem(notification: NotificationData, onItemClick: () -> Unit) {
+fun NotificationItem(notification: NotificationDataDummy, onItemClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable{onItemClick()}
     ) {
@@ -151,7 +151,7 @@ fun NotificationItem(notification: NotificationData, onItemClick: () -> Unit) {
 }
 
 @Composable
-fun NotificationDetailDialog(notification: NotificationData, onDismiss: () -> Unit) {
+fun NotificationDetailDialog(notification: NotificationDataDummy, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = notification.name) },
