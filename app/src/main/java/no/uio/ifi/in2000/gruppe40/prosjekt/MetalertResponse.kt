@@ -14,6 +14,6 @@ data class AlertProperties(
     val event: String,            // event: Hendelse, f.eks. "gale"
     val eventEndingTime: String,  // eventEndingTime: Når hendelsen slutter
     val severity: String,         // severity: Alvorlighetsgrad (Moderate, etc.)
-    val riskMatrixColor: String   // riskMatrixColor: Risiko nivå, for eksempel "Yellow"
+    val riskMatrixColor: String,   // riskMatrixColor: Risiko nivå, for eksempel "Yellow"
 )
 
