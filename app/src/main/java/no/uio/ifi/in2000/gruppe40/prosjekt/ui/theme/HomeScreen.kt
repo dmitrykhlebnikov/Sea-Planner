@@ -109,6 +109,7 @@ fun HomeScreen() {
     }
 }*/
 
+/*
 @Composable
 fun HomeScreen() {
     val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
@@ -168,6 +169,67 @@ fun HomeScreen() {
 
         Box(modifier = Modifier.fillMaxSize()) {
             MapView(selectedOption)
+        }
+    }
+}*/
+
+@Composable
+fun HomeScreen(viewModel: WeatherViewModel) { // Accept ViewModel as a parameter
+    var expanded by remember { mutableStateOf(false) }
+    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
+    val selectedOption = viewModel.selectedOption
+    var searchText by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.Top
+    ) {
+        Text("Hjemskjerm", style = MaterialTheme.typography.headlineMedium)
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Search field
+        OutlinedTextField(
+            value = searchText,
+            onValueChange = { searchText = it },
+            label = { Text("Søk etter sted") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // Dropdown menu
+            Box(modifier = Modifier.weight(1f)) {
+                Button(onClick = { expanded = true }) {
+                    Text(selectedOption)
+                }
+
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    options.forEach { option ->
+                        DropdownMenuItem(
+                            text = { Text(option) },
+                            onClick = {
+                                viewModel.updateSelectedOption(option)
+                                expanded = false
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            MapView(viewModel) // Pass the ViewModel's selectedOption
         }
     }
 }

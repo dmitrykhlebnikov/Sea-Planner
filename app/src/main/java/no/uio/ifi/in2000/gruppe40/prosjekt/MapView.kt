@@ -97,7 +97,7 @@ fun MapView(selectedOption: String) {
     }
 }*/
 
-
+/*
 @Composable
 fun MapView(selectedOption: String) {
     val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
@@ -166,7 +166,7 @@ fun MapView(selectedOption: String) {
             }
         }
     }
-}
+}*/
 
 fun generateRandomWeatherData(option: String): WeatherData {
     val points = mutableListOf<WeatherPoint>()
@@ -192,6 +192,72 @@ fun generateRandomWeatherData(option: String): WeatherData {
 
     return WeatherData(points, arrows)
 }
+
+@Composable
+fun MapView(viewModel: WeatherViewModel) {
+    val context = LocalContext.current
+    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        } else {
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    val weatherData = viewModel.weatherData // Get data from ViewModel
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Bottom,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        GoogleMap(
+            modifier = Modifier.weight(1f),
+            properties = mapProperties,
+            cameraPositionState = cameraPositionState
+        ) {
+            // Draw heatmaps for rain and wave height
+            if (viewModel.selectedOption == "nedbør" || viewModel.selectedOption == "bølgehøyde") {
+                weatherData.points.forEach { point ->
+                    Circle(
+                        center = point.latLng,
+                        radius = 250.0,
+                        fillColor = Color(0x550000FF),
+                        strokeWidth = 0f
+                    )
+                }
+            }
+
+            // Draw arrows for wind and current
+            if (viewModel.selectedOption == "vind" || viewModel.selectedOption == "strøm") {
+                weatherData.arrows.forEach { arrow ->
+                    Polyline(
+                        points = arrow.path,
+                        color = Color.Red,
+                        width = 5f
+                    )
+                }
+            }
+        }
+    }
+}
+
 
 
 

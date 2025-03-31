@@ -25,7 +25,6 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()
-
     val viewModel: WeatherViewModel = viewModel()
 
     Scaffold(
@@ -36,7 +35,7 @@ fun AppNavigator() {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { HomeScreen() }
+            composable("home") { HomeScreen(viewModel) }
             composable("notifications") { NotificationScreen() }
             composable("weather") { WeatherScreen() }
         }
