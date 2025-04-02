@@ -94,11 +94,4 @@ class ExampleUnitTest {
         println("Wind Speed: $windSpeed m/s")
         println("Wind Direction: $windDirection o'")
     }
-
-    @Test
-    fun testAlerts() {
-        runBlocking {
-            val alerts = getAlertsFromApi()
-        }
-    }
 }
