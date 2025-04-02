@@ -168,31 +168,6 @@ fun MapView(selectedOption: String) {
     }
 }*/
 
-fun generateRandomWeatherData(option: String): WeatherData {
-    val points = mutableListOf<WeatherPoint>()
-    val arrows = mutableListOf<WeatherArrow>()
-
-    for (i in 1..10) {
-        val latLng = LatLng(60.40 + Random.nextDouble(-0.05, 0.05), 5.27 + Random.nextDouble(-0.05, 0.05))
-
-        if (option == "nedbør" || option == "bølgehøyde") {
-            points.add(WeatherPoint(latLng, Random.nextDouble(5.0, 10.0)))
-        }
-
-        if (option == "vind" || option == "strøm") {
-            val direction = Random.nextDouble(0.0, 360.0)
-            val strength = Random.nextDouble(1.0, 10.0)
-            val endLatLng = LatLng(
-                latLng.latitude + 0.01 * cos(Math.toRadians(direction)),
-                latLng.longitude + 0.01 * sin(Math.toRadians(direction))
-            )
-            arrows.add(WeatherArrow(listOf(latLng, endLatLng), strength))
-        }
-    }
-
-    return WeatherData(points, arrows)
-}
-
 @Composable
 fun MapView(viewModel: WeatherViewModel) {
     val context = LocalContext.current
@@ -258,6 +233,31 @@ fun MapView(viewModel: WeatherViewModel) {
     }
 }
 
+
+fun generateRandomWeatherData(option: String): WeatherData {
+    val points = mutableListOf<WeatherPoint>()
+    val arrows = mutableListOf<WeatherArrow>()
+
+    for (i in 1..10) {
+        val latLng = LatLng(60.40 + Random.nextDouble(-0.05, 0.05), 5.27 + Random.nextDouble(-0.05, 0.05))
+
+        if (option == "nedbør" || option == "bølgehøyde") {
+            points.add(WeatherPoint(latLng, Random.nextDouble(5.0, 10.0)))
+        }
+
+        if (option == "vind" || option == "strøm") {
+            val direction = Random.nextDouble(0.0, 360.0)
+            val strength = Random.nextDouble(1.0, 10.0)
+            val endLatLng = LatLng(
+                latLng.latitude + 0.01 * cos(Math.toRadians(direction)),
+                latLng.longitude + 0.01 * sin(Math.toRadians(direction))
+            )
+            arrows.add(WeatherArrow(listOf(latLng, endLatLng), strength))
+        }
+    }
+
+    return WeatherData(points, arrows)
+}
 
 
 
