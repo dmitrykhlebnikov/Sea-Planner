@@ -92,8 +92,8 @@ fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
                     HourlyWeather("16:00", R.drawable.cloudy_1_, "13°", "0 mm", "2 m/s"),
                     HourlyWeather("17:00", R.drawable.day_partial_cloud, "13°", "0 mm", "2 m/s"),
                     HourlyWeather("18:00", R.drawable.day_partial_cloud, "12°", "0 mm", "2 m/s"),
-                    HourlyWeather("18:00", R.drawable.heavy_rain, "6°", "25 mm", "5 m/s"),
-                    HourlyWeather("18:00", R.drawable.heavy_rain, "6°", "30 mm", "4 m/s")
+                    HourlyWeather("19:00", R.drawable.heavy_rain, "6°", "25 mm", "5 m/s"),
+                    HourlyWeather("20:00", R.drawable.heavy_rain, "6°", "30 mm", "4 m/s")
                 )
                 hourlyData.forEach { hour ->
                     Row(
