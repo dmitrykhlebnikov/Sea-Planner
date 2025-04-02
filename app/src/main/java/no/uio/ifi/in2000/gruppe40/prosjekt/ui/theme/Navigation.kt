@@ -34,9 +34,9 @@ fun AppNavigator() {
             navController = navController,
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
-        ) {
+        ) 
             composable("home") { HomeScreen(viewModel) }
-            composable("notifications") { NotificationScreen() }
+            composable("notifications") { NotificationScreen2() }
             composable("weather") { WeatherScreen() }
         }
     }
