@@ -17,7 +17,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData

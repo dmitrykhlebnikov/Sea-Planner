@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -22,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()
@@ -34,9 +37,9 @@ fun AppNavigator() {
             navController = navController,
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
-        ) 
+        ) {
             composable("home") { HomeScreen(viewModel) }
-            composable("notifications") { NotificationScreen2() }
+            composable("notifications") {NotificationScreen2()}
             composable("weather") { WeatherScreen() }
         }
     }
