@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,6 +24,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherPoint
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
@@ -31,16 +33,22 @@ import kotlin.random.Random
 @Composable
 fun MapView(viewModel: WeatherViewModel) {
     val context = LocalContext.current
+    //laster opp kart stil
+    val mapStyle = loadMapStyle()
+    // begrenset kart bare for Norge
+    val bareNorge = LatLngBounds(
+        LatLng(57.9, 4.0),  // Sørvest (Lindesnes)
+        LatLng(71.3, 31.0)  // Nordøst (Kirkenes)
+    )
+
     var mapProperties by remember { mutableStateOf(
         MapProperties(
             isMyLocationEnabled = false,
             // begrenser kartet til bare Norge
-            latLngBoundsForCameraTarget = LatLngBounds(
-                LatLng(57.9, 4.0),  // Sørvest (Lindesnes)
-                LatLng(71.3, 31.0)  // Nordøst (Kirkenes)
-            ),
+            latLngBoundsForCameraTarget = bareNorge,
             minZoomPreference = 7f,
-            maxZoomPreference = 15f
+            maxZoomPreference = 15f,
+            mapStyleOptions = mapStyle
         )) }
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
@@ -69,7 +77,7 @@ fun MapView(viewModel: WeatherViewModel) {
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         GoogleMap(
             modifier = Modifier.weight(1f),
