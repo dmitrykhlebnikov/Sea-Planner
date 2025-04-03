@@ -17,6 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.maps.android.compose.*
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData
@@ -30,7 +31,17 @@ import kotlin.random.Random
 @Composable
 fun MapView(viewModel: WeatherViewModel) {
     val context = LocalContext.current
-    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
+    var mapProperties by remember { mutableStateOf(
+        MapProperties(
+            isMyLocationEnabled = false,
+            // begrenser kartet til bare Norge
+            latLngBoundsForCameraTarget = LatLngBounds(
+                LatLng(57.9, 4.0),  // Sørvest (Lindesnes)
+                LatLng(71.3, 31.0)  // Nordøst (Kirkenes)
+            ),
+            minZoomPreference = 7f,
+            maxZoomPreference = 15f
+        )) }
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
     }
