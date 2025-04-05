@@ -1,7 +1,8 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
 import kotlinx.coroutines.runBlocking
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.alerts.getAlertsFromApi
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.BoatRepository
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.getBoatAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.GribRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.deserializeList
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.ApiEnum
@@ -93,5 +94,15 @@ class ExampleUnitTest {
         val windDirection = osloWeather.getWindDirection(todayDateAndTime,"TGL", latitude, longitude)
         println("Wind Speed: $windSpeed m/s")
         println("Wind Direction: $windDirection o'")
+    }
+    
+    @Test
+    fun boatApiTest() {
+        runBlocking {
+            val repository = BoatRepository()
+            repository.createRepository()
+
+            println(repository.getBoatList())
+        }
     }
 }
