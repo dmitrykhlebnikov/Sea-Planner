@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert
 
 data class MetalertResponse(
     val features: List<Feature>

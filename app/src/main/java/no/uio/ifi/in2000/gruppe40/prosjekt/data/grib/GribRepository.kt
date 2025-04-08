@@ -1,9 +1,9 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.data.weather
+package no.uio.ifi.in2000.gruppe40.prosjekt.data.grib
 
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.ApiEnum
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.Current
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.Waves
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.Wind
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 
 class GribRepository {
     val osloCurrent = Current(pullGribFromApi(ApiEnum.OsloCurrent))

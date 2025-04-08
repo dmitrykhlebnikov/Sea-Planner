@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.model.notification
 
 data class NotificationData(
     val name: String,   // Navn på varselet (headline)

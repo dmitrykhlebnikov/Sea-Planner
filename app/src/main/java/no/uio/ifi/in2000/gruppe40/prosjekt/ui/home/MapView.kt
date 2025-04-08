@@ -1,10 +1,9 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,16 +13,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLngBounds
-import com.google.maps.android.compose.*
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherPoint
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherPoint
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import kotlin.math.cos
 import kotlin.math.sin

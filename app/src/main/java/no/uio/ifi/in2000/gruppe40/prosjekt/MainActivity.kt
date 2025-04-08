@@ -2,8 +2,7 @@ package no.uio.ifi.in2000.gruppe40.prosjekt
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.appcompat.app.AppCompatActivity
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.AppNavigator
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.AppNavigator
 
 /*
 class MainActivity : AppCompatActivity() {

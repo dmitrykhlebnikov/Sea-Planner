@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -32,6 +32,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.notification.NotificationDataDummy
 
 val Context.dataStore by preferencesDataStore(name = "notifications")
 

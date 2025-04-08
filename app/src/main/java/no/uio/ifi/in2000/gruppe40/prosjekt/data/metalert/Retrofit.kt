@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

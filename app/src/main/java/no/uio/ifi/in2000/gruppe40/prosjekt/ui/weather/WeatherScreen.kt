@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -15,12 +15,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.HourlyWeather
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherDay
 
 @Composable
 fun WeatherScreen() {
     val weatherData = listOf(
         WeatherDay("Mandag 24 Mars", "13° / 6°", R.drawable.sun, "5 m/s", R.drawable.windy),
-        WeatherDay("Tirsdag 25 Mars", "12° / 2°", R.drawable.day_partial_cloud, "3 m/s", R.drawable.windy),
+        WeatherDay(
+            "Tirsdag 25 Mars",
+            "12° / 2°",
+            R.drawable.day_partial_cloud,
+            "3 m/s",
+            R.drawable.windy
+        ),
         WeatherDay("Onsdag 26 Mars", "13° / 3°", R.drawable.cloudy_1_, "3 m/s", R.drawable.windy)
     )
     var selectedDay by remember { mutableStateOf<WeatherDay?>(null) }

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -22,6 +22,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationScreen2
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -39,7 +42,7 @@ fun AppNavigator() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable("home") { HomeScreen(viewModel) }
-            composable("notifications") {NotificationScreen2()}
+            composable("notifications") { NotificationScreen2() }
             composable("weather") { WeatherScreen() }
         }
     }

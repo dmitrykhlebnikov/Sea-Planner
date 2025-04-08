@@ -2,10 +2,9 @@ package no.uio.ifi.in2000.gruppe40.prosjekt
 
 import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.BoatRepository
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.getBoatAPI
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.GribRepository
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.deserializeList
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.ApiEnum
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.GribRepository
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.deserializeList
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
 import org.junit.Test
 
 import java.util.Calendar

@@ -1,8 +1,8 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.data.weather
+package no.uio.ifi.in2000.gruppe40.prosjekt.data.grib
 
 import mt.edu.um.cf2.jgribx.GribFile
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.ApiEnum
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.GribList
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.GribList
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection

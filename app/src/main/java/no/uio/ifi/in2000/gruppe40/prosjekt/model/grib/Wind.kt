@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.model.weather
+package no.uio.ifi.in2000.gruppe40.prosjekt.model.grib
 
 import mt.edu.um.cf2.jgribx.GribFile
 import java.util.Calendar
