@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
 import android.content.Context
 import androidx.compose.foundation.clickable
@@ -8,24 +8,30 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
@@ -35,132 +41,168 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.notification.NotificationDataDummy
 
 val Context.dataStore by preferencesDataStore(name = "notifications")
+import no.uio.ifi.in2000.gruppe40.prosjekt.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.RetrofitClient
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 
-suspend fun saveNotificationReadState(context: Context, notificationName: String, isRead: Boolean) {
-    context.dataStore.edit { preferences ->
-        preferences[stringPreferencesKey(notificationName)] = if (isRead) "lest" else "nytt varsel"
-    }
-}
 
-suspend fun isNotificationRead(context: Context, notificationName: String): Boolean {
-    val preferences = context.dataStore.data.first()
-    return preferences[stringPreferencesKey(notificationName)] == "lest"
-}
-
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NotificationScreen() {
-    val coroutineScope = rememberCoroutineScope()
-    val context = LocalContext.current
+fun NotificationScreen2() {
 
-    // dummy data
-    val notifications = remember {
-        mutableStateListOf(
-            NotificationDataDummy("Varsel 1", "10:30", "New message from admin."),
-            NotificationDataDummy("Varsel 2", "12:45", "Weather update: Rain in the afternoon."),
-            NotificationDataDummy("Varsel 3", "14:00", "App update available."),
-            NotificationDataDummy("Varsel 4", "16:20", "Don't forget to update your profile."),
-            NotificationDataDummy("Varsel 5", "10:30", "abc"),
-            NotificationDataDummy("Varsel 6", "12:45", "def"),
-            NotificationDataDummy("Varsel 7", "14:00", "ghi"),
-            NotificationDataDummy("Varsel 8", "10:30", "jkl"),
-            NotificationDataDummy("Varsel 9", "12:45", "mno"),
-            NotificationDataDummy("Varsel 10", "14:00", "pqr"),
-        )
-    }
-
-    var selectedNotification by remember { mutableStateOf<NotificationDataDummy?>(null) }
-
-    fun resetNotifications() {
-        notifications.forEachIndexed { index, notification ->
-            notifications[index] = notification.copy(isRead = false)
-            coroutineScope.launch {
-                saveNotificationReadState(context, notification.name, false)
-            }
-        }
-    }
+    var notifications by remember { mutableStateOf<List<Feature>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var selectedNotification by remember { mutableStateOf<Feature?>(null) }
 
     LaunchedEffect(Unit) {
-        notifications.forEachIndexed { index, notification ->
-            val isRead = isNotificationRead(context, notification.name)
-            notifications[index] = notification.copy(isRead = isRead)
+        try {
+            val result = RetrofitClient.api.getMetalerts()
+            notifications = result.features
+            isLoading = false
+        } catch (e: Exception) {
+            isLoading = false
+            errorMessage = "Feil ved henting av data: ${e.message}"
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text("Varselskjerm", style = MaterialTheme.typography.headlineMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(
-            onClick = {
-                resetNotifications()
-            },
-            modifier = Modifier.padding(bottom = 16.dp)
+    if (isLoading) {
+        Text("Henter data...")
+    } else if (errorMessage != null) {
+        Text("Feil: $errorMessage")
+    } else {
+        Text(text = "Pågående farevarsler", style = MaterialTheme.typography.bodyLarge)
+        Column(
+            modifier = Modifier.fillMaxSize().padding(16.dp),
+            verticalArrangement = Arrangement.Top
         ) {
-            Text("Reset alle varsler")
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(notifications.size) { index ->
-                val notification = (notifications[index])
-                NotificationItem(
-                    notification,
-                    onItemClick = {
-                        coroutineScope.launch {
-                            saveNotificationReadState(context, notification.name, true)
-                        }
-                        notifications[index] = notification.copy(isRead = true)
-                        selectedNotification = notifications[index]
+            if (isLoading) {
+                Text("Henter data...")
+            } else if (errorMessage != null) {
+                Text("Error: $errorMessage")
+            } else {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(notifications) { feature ->
+                        NotificationCard(
+                            feature = feature,
+                            eventAwarenessName = feature.properties.eventAwarenessName,
+                            area = feature.properties.area,
+                            time = feature.properties.eventEndingTime,
+                            onClick = { selectedNotification = feature }
+                        )
                     }
-                )
+                }
             }
         }
+    }
 
-        selectedNotification?.let { notification ->
-            NotificationDetailDialog(
-                notification = notification,
-                onDismiss = { selectedNotification = null }
-            )
-        }
+    selectedNotification?.let { feature ->
+        NotificationDetailDialog(
+            feature = feature,
+            onDismiss = { selectedNotification = null } // Nullstiller ved lukking
+        )
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NotificationItem(notification: NotificationDataDummy, onItemClick: () -> Unit) {
+fun NotificationCard(
+    feature: Feature,
+    eventAwarenessName: String?,
+    area: String?,
+    time: String?,
+    onClick: () -> Unit
+) {
+
+    val backgroundColor = parseRiskMatrixColor(feature.properties.riskMatrixColor)
+
     Card(
-        modifier = Modifier.fillMaxWidth().clickable{onItemClick()}
+        modifier = Modifier.fillMaxWidth().padding(8.dp).clickable{onClick()},
+        colors = CardDefaults.cardColors(containerColor = backgroundColor)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         ) {
-            Text(text = notification.name, style = MaterialTheme.typography.bodyLarge)
-            Text(text = notification.time, style = MaterialTheme.typography.bodySmall)
-            Spacer(modifier = Modifier.height(8.dp))
-
             Text(
-                text = if (notification.isRead) "Lest" else "Nytt varsel",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (notification.isRead) Color.Gray else Color.Red
+                text = buildAnnotatedString {
+                    append(eventAwarenessName)
+                    append(", ")
+                    append(area)
+                },
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = buildAnnotatedString {
+                    withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                        append("Sluttidspunkt: ")
+                    }
+                    append(formatDateTime(time))
+                },
+                style = MaterialTheme.typography.bodySmall
             )
         }
     }
 }
 
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NotificationDetailDialog(notification: NotificationDataDummy, onDismiss: () -> Unit) {
+fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = notification.name) },
+        title = { Text(text = feature.properties.eventAwarenessName ?: "Ukjent tittel") },
         text = {
-            Column {
-                Text(notification.time)
+            Column (
+                modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp, max = 400.dp).verticalScroll(rememberScrollState())
+            ){
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("Område: ")
+                        }
+                        append(feature.properties.area ?: "Ukjent")
+                    }
+                )
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(notification.message)
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("Sluttidspunkt: ")
+                        }
+                        append(formatDateTime(feature.properties.eventEndingTime))
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("Alvorlighetsgrad: ")
+                        }
+                        append(feature.properties.severity)
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                            append("Sikkerhet: ")
+                        }
+                        append(feature.properties.certainty ?: "Ukjent")
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = "Beskrivelse:", fontWeight = FontWeight.Bold)
+                Text(text = feature.properties.description ?: "Ingen beskrivelse tilgjengelig")
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = "Konsekvenser:", fontWeight = FontWeight.Bold)
+                Text(text = feature.properties.consequences ?: "Ingen konsekvenser oppgitt")
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(text = "Instruksjoner:", fontWeight = FontWeight.Bold)
+                Text(text = feature.properties.instruction ?: "Ingen instruksjoner oppgitt")
             }
         },
         confirmButton = {
@@ -169,4 +211,26 @@ fun NotificationDetailDialog(notification: NotificationDataDummy, onDismiss: () 
             }
         }
     )
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun formatDateTime(dateTimeString: String?): String {
+    return try {
+        val parsedDate = ZonedDateTime.parse(dateTimeString)
+        val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
+        parsedDate.format(formatter)
+    } catch (e: Exception) {
+        "Ukjent tid" // Hvis parsing feiler
+    }
+}
+
+fun parseRiskMatrixColor(colorString: String?): Color {
+    return when (colorString?.lowercase()) {
+        "red" -> Color.Red
+        "orange" -> Color(0xFFFFA500) // Oransje farge
+        "yellow" -> Color.Yellow
+        "green" -> Color.Green
+        "blue" -> Color.Blue
+        else -> Color.LightGray // Standardfarge hvis verdien er ukjent
+    }
 }
