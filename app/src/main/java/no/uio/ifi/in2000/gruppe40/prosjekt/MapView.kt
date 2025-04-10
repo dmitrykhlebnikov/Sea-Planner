@@ -3,16 +3,10 @@ package no.uio.ifi.in2000.gruppe40.prosjekt
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,83 +29,18 @@ import kotlin.random.Random
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MapView(viewModel: WeatherViewModel) {
-    val context = LocalContext.current
-    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
-    }
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
-        }
-    }
+    val (mapProperties, cameraPositionState) = rememberMapProperties()
     val weatherData = viewModel.weatherData // Get data from ViewModel
     val alertPolygons = viewModel.alertPolygons
     val selectedAlerts = viewModel.selectedAlerts
     var selectedAlert by remember { mutableStateOf<Feature?>(null) }
     var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        if (ContextCompat.checkSelfPermission(
-                context, Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
-            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
-        } else {
-            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-        }
+    LaunchedEffect(Unit, alertPolygons) {
+        // Først henter du metalert-data
+        viewModel.fetchMetalerts()
 
-        try {
-            val result = RetrofitClient.api.getMetalerts()
-            viewModel.setAlertPolygonsFromFeatures(result.features)
-        } catch (e: Exception) {
-            Log.e("MapView", "Feil ved henting av farevarsler: ${e.message}")
-        }
-    }
-
-    data class BoundingBox(val left: Double, val right: Double, val top: Double, val bottom: Double)
-
-    fun List<LatLng>.boundingBox(): BoundingBox {
-        val lats = this.map { it.latitude }
-        val lngs = this.map { it.longitude }
-        return BoundingBox(
-            left = lngs.minOrNull() ?: 0.0,
-            right = lngs.maxOrNull() ?: 0.0,
-            top = lats.maxOrNull() ?: 0.0,
-            bottom = lats.minOrNull() ?: 0.0
-        )
-    }
-
-    fun isOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
-        val boxA = coordsA.boundingBox()
-        val boxB = coordsB.boundingBox()
-
-        return boxA.left < boxB.right &&
-                boxA.right > boxB.left &&
-                boxA.top > boxB.bottom &&
-                boxA.bottom < boxB.top
-    }
-
-    // Funksjon for å finne overlappende varsler basert på geografisk plassering
-    fun findOverlappingAlerts(alertPolygons: List<AlertPolygon>): List<Feature> {
-        val overlapping = mutableListOf<Feature>()
-        for (i in alertPolygons.indices) {
-            for (j in i + 1 until alertPolygons.size) {
-                val alertA = alertPolygons[i]
-                val alertB = alertPolygons[j]
-                // Her antar vi at vi ser på enkle koordinater for overlapp - juster logikken etter behov
-                if (isOverlap(alertA.coordinates, alertB.coordinates)) {
-                    if (alertA.feature !in overlapping) overlapping.add(alertA.feature)
-                    if (alertB.feature !in overlapping) overlapping.add(alertB.feature)
-                }
-            }
-        }
-        return overlapping
-    }
-
-    LaunchedEffect(alertPolygons) {
+        // Deretter finner du overlappende varsler basert på `alertPolygons`
         val overlappingAlerts = findOverlappingAlerts(alertPolygons)
         if (overlappingAlerts.size > 1) {
             showOverlappingAlertsDialog = true
@@ -166,12 +95,10 @@ fun MapView(viewModel: WeatherViewModel) {
                         }.map { it.feature }
 
                         if (overlapping.isNotEmpty()) {
-                            // Vis kun overlapp-dialog, IKKE detaljdialog
                             viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
-                            selectedAlert = null // <- VIKTIG: reset denne
+                            selectedAlert = null
                             showOverlappingAlertsDialog = true
                         } else {
-                            // Hvis ingen overlapp, vis kun detaljdialog
                             viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
                             selectedAlert = alertPolygon.feature
                             showOverlappingAlertsDialog = false
@@ -204,25 +131,34 @@ fun MapView(viewModel: WeatherViewModel) {
 }
 
 @Composable
-fun OverlappingAlertList(alerts: List<Feature>, onDismiss: () -> Unit, onSelect: (Feature) -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = "Flere overlappende varsler") },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                alerts.forEach { alert ->
-                    TextButton(onClick = { onSelect(alert) }) { // Oppdaterer selectedAlert ved klikk, men lukker ikke dialogen
-                        Text("Varsel: ${alert.properties.title}")
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onDismiss() }) {
-                Text("Lukk")
-            }
+fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
+    val context = LocalContext.current
+    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
         }
-    )
+    }
+
+    LaunchedEffect(Unit) {
+        // Request location permission if needed
+        if (ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        } else {
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    return Pair(mapProperties, cameraPositionState)
 }
 
 fun generateRandomWeatherData(option: String): WeatherData {

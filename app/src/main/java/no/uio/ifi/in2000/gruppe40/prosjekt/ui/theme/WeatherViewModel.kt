@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import com.google.android.gms.maps.model.LatLng
 import no.uio.ifi.in2000.gruppe40.prosjekt.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.RetrofitClient
 import no.uio.ifi.in2000.gruppe40.prosjekt.generateRandomWeatherData
 
 class WeatherViewModel : ViewModel() {
@@ -28,46 +29,54 @@ class WeatherViewModel : ViewModel() {
         weatherData = generateRandomWeatherData(option) // Update weather data
     }
 
-    fun setAlertPolygonsFromFeatures(features: List<Feature>) {
-        alertPolygons = features.mapNotNull { feature ->
-            try {
-                val coords = mutableListOf<LatLng>()
+    suspend fun fetchMetalerts() {
+        try {
+            val result = RetrofitClient.api.getMetalerts()
 
-                when (feature.geometry.type) {
-                    "Polygon" -> {
-                        // Håndterer Polygon som en liste med koordinater [ [ [lon, lat], ... ] ]
-                        val coordinates = feature.geometry.coordinates as? List<List<List<Double>>>
-                        coordinates?.firstOrNull()?.forEach { coord ->
-                            if (coord.size >= 2) {
-                                val lon = coord[0]
-                                val lat = coord[1]
-                                coords.add(LatLng(lat, lon))
+            // Håndterer parsing av polygonene fra features
+            alertPolygons = result.features.mapNotNull { feature ->
+                try {
+                    val coords = mutableListOf<LatLng>()
+
+                    when (feature.geometry.type) {
+                        "Polygon" -> {
+                            // Håndterer Polygon som en liste med koordinater [ [ [lon, lat], ... ] ]
+                            val coordinates = feature.geometry.coordinates as? List<List<List<Double>>>
+                            coordinates?.firstOrNull()?.forEach { coord ->
+                                if (coord.size >= 2) {
+                                    val lon = coord[0]
+                                    val lat = coord[1]
+                                    coords.add(LatLng(lat, lon))
+                                }
                             }
                         }
-                    }
 
-                    "MultiPolygon" -> {
-                        // Håndterer MultiPolygon som en liste med flere polygoner [ [ [ [lon, lat], ... ] ] ]
-                        val coordinates = feature.geometry.coordinates as? List<List<List<List<Double>>>>
-                        coordinates?.firstOrNull()?.firstOrNull()?.forEach { coord ->
-                            if (coord.size >= 2) {
-                                val lon = coord[0]
-                                val lat = coord[1]
-                                coords.add(LatLng(lat, lon))
+                        "MultiPolygon" -> {
+                            // Håndterer MultiPolygon som en liste med flere polygoner [ [ [ [lon, lat], ... ] ] ]
+                            val coordinates = feature.geometry.coordinates as? List<List<List<List<Double>>>>
+                            coordinates?.firstOrNull()?.firstOrNull()?.forEach { coord ->
+                                if (coord.size >= 2) {
+                                    val lon = coord[0]
+                                    val lat = coord[1]
+                                    coords.add(LatLng(lat, lon))
+                                }
                             }
                         }
+
+                        else -> return@mapNotNull null // Ukjent type
                     }
 
-                    else -> return@mapNotNull null // Ukjent type
+                    // Lag en AlertPolygon hvis vi har koordinater
+                    if (coords.isNotEmpty()) {
+                        AlertPolygon(feature, coords)
+                    } else null
+                } catch (e: Exception) {
+                    Log.e("WeatherViewModel", "Feil ved parsing av polygon: ${e.message}")
+                    null
                 }
-
-                if (coords.isNotEmpty()) {
-                    AlertPolygon(feature, coords)
-                } else null
-            } catch (e: Exception) {
-                Log.e("WeatherViewModel", "Feil ved parsing av polygon: ${e.message}")
-                null
             }
+        } catch (e: Exception) {
+            Log.e("WeatherViewModel", "Feil ved henting av farevarsler: ${e.message}")
         }
     }
 
