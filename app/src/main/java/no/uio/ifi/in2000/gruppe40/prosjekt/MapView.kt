@@ -86,16 +86,6 @@ fun MapView(viewModel: WeatherViewModel) {
         )
     }
 
-    fun boundingBoxesOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
-        val boxA = coordsA.boundingBox()
-        val boxB = coordsB.boundingBox()
-
-        return boxA.left < boxB.right &&
-                boxA.right > boxB.left &&
-                boxA.top > boxB.bottom &&
-                boxA.bottom < boxB.top
-    }
-
     fun isOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
         val boxA = coordsA.boundingBox()
         val boxB = coordsB.boundingBox()
