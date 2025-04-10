@@ -65,9 +65,7 @@ fun MapView(viewModel: WeatherViewModel) {
 
         try {
             val result = RetrofitClient.api.getMetalerts()
-            viewModel.setAlertPolygonsFromFeatures(result.features) { feature ->
-                viewModel.addSelectedAlert(feature)
-            }
+            viewModel.setAlertPolygonsFromFeatures(result.features)
         } catch (e: Exception) {
             Log.e("MapView", "Feil ved henting av farevarsler: ${e.message}")
         }
@@ -130,7 +128,6 @@ fun MapView(viewModel: WeatherViewModel) {
             properties = mapProperties,
             cameraPositionState = cameraPositionState
         ) {
-            // Draw heatmaps for rain and wave height
             if (viewModel.selectedOption == "nedbør" || viewModel.selectedOption == "bølgehøyde") {
                 weatherData.points.forEach { point ->
                     Circle(
@@ -187,6 +184,7 @@ fun MapView(viewModel: WeatherViewModel) {
                 OverlappingAlertList(
                     alerts = selectedAlerts,
                     onDismiss = {
+                        viewModel.updateSelectedAlerts(emptyList())
                         showOverlappingAlertsDialog = false  // Lukk dialogen
                     },
                     onSelect = { alert ->

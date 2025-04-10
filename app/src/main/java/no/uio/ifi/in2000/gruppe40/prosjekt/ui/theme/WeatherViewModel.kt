@@ -28,7 +28,7 @@ class WeatherViewModel : ViewModel() {
         weatherData = generateRandomWeatherData(option) // Update weather data
     }
 
-    fun setAlertPolygonsFromFeatures(features: List<Feature>, onPolygonClick: (Feature) -> Unit) {
+    fun setAlertPolygonsFromFeatures(features: List<Feature>) {
         alertPolygons = features.mapNotNull { feature ->
             try {
                 val coords = mutableListOf<LatLng>()
@@ -73,11 +73,5 @@ class WeatherViewModel : ViewModel() {
 
     fun updateSelectedAlerts(alerts: List<Feature>) {
         selectedAlerts = alerts
-    }
-
-    fun addSelectedAlert(feature: Feature) {
-        if (feature !in selectedAlerts) {
-            selectedAlerts = selectedAlerts + feature
-        }
     }
 }
