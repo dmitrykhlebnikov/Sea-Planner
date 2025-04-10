@@ -46,10 +46,9 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.RetrofitClient
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun NotificationScreen2() {
+fun NotificationScreen() {
 
     var notifications by remember { mutableStateOf<List<Feature>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -72,17 +71,21 @@ fun NotificationScreen2() {
     } else if (errorMessage != null) {
         Text("Feil: $errorMessage")
     } else {
-        Text(text = "Pågående farevarsler", style = MaterialTheme.typography.bodyLarge)
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.Top
         ) {
+            Text(text = "Pågående farevarsler", style = MaterialTheme.typography.headlineMedium)
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             if (isLoading) {
                 Text("Henter data...")
             } else if (errorMessage != null) {
                 Text("Error: $errorMessage")
             } else {
                 LazyColumn(
+                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(notifications) { feature ->

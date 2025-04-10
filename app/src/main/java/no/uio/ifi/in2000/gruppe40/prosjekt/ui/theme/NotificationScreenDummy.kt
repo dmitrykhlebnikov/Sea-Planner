@@ -47,7 +47,7 @@ suspend fun isNotificationRead(context: Context, notificationName: String): Bool
 }
 
 @Composable
-fun NotificationScreen() {
+fun NotificationScreenDummy() {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 

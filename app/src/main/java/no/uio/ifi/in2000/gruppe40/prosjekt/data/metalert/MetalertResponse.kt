@@ -1,11 +1,24 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert
 
+import com.google.android.gms.maps.model.LatLng
+
 data class MetalertResponse(
     val features: List<Feature>
 )
 
 data class Feature(
-    val properties: AlertProperties
+    val properties: AlertProperties,
+    val geometry: Geometry
+)
+
+data class AlertPolygon(
+    val feature: Feature,
+    val coordinates: List<LatLng>
+)
+
+data class Geometry(
+    val coordinates: Any,
+    val type: String
 )
 
 data class AlertProperties(

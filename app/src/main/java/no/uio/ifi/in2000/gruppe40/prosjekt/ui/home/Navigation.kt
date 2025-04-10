@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -41,6 +41,9 @@ fun AppNavigator() {
             navController = navController,
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("home") { HomeScreen(viewModel) }
+            composable("notifications") { NotificationScreen() }
         ) {
             composable("home") { HomeScreen() }
             composable("notifications") { NotificationScreen2() }
