@@ -32,16 +32,22 @@ fun MapView(viewModel: WeatherViewModel) {
     val mapStyle = loadMapStyle()
     // begrenset kart bare for Norge
     val bareNorge = LatLngBounds(
-        LatLng(57.9, 4.0),  // Sørvest (Lindesnes)
-        LatLng(71.3, 31.0)  // Nordøst (Kirkenes)
+        LatLng(57.0, 4.0),  //grense på sør-vest
+        LatLng(71.5, 31.0) //grense på nord-øst
     )
+
+
+
+
+
+
 
     var mapProperties by remember { mutableStateOf(
         MapProperties(
             isMyLocationEnabled = false,
             // begrenser kartet til bare Norge
             latLngBoundsForCameraTarget = bareNorge,
-            minZoomPreference = 7f,
+            minZoomPreference = 6f,
             maxZoomPreference = 15f,
             mapStyleOptions = mapStyle
         )) }

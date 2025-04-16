@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather
 
+import android.health.connect.datatypes.units.Temperature
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -9,15 +11,204 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.InstantDetails
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.HourlyWeather
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherDay
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
+/*
+@Composable
+fun WeatherList(forecasts: List<WeatherForecast>) {
+    LazyColumn {
+        items(forecasts) { forecast ->
+            Text(text = "Tid: ${forecast.dato}, Temperatur: ${forecast.temperatur} °C")
+        }
+    }
+}
+
+@Composable
+fun WeatherScreen() {
+    val forecasts = remember { mutableStateOf(listOf<WeatherForecast>()) }
+
+    // Dummy data for testing UI
+    val dummyData = listOf(
+        WeatherForecast(dato = "2025-04-10", temperatur = 15.0),
+        WeatherForecast(dato = "2025-04-11", temperatur = 17.5),
+        WeatherForecast(dato = "2025-04-12", temperatur = 13.0)
+    )
+
+    forecasts.value = dummyData
+
+    WeatherList(forecasts = forecasts.value)
+}
+*/
+
+@Composable
+fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
+    val forecast by viewModel.weatherListe
+    val context = LocalContext.current
+
+    val locationNavn = viewModel.locationNavn.value
+    val errorMessage = viewModel.errorMessage.value
+
+    var expanded by remember { mutableStateOf(false) }
+    var valgtGreie by remember { mutableStateOf("Din posisjon") }
+
+    val locationAccessDenied = viewModel.locationAccessDenied.value
+
+    LaunchedEffect(valgtGreie) {
+        when (valgtGreie) {
+            "Bergen" -> viewModel.hentWeatherForLocation(60.39299, 5.32415, "Bergen")
+
+            else -> viewModel.hentWeatherForBruker(context)
+        }
+    }
+
+    Column (modifier = Modifier
+        .padding(16.dp)
+    ) {
+        Box {
+            OutlinedButton(onClick = { expanded = true }) {
+                Text("Sted: ${valgtGreie}")
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text("Din posisjon") },
+                onClick = {
+                    valgtGreie = "Din posisjon"
+                    expanded = false
+                },
+                enabled = !locationAccessDenied
+            )
+            DropdownMenuItem(
+                text = { Text("Bergen") },
+                onClick = {
+                    valgtGreie = "Bergen"
+                    expanded = false
+                }
+            )
+        }
+
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            "Vær for: ${locationNavn}",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier
+                .padding(bottom = 10.dp)
+        )
+
+        //Feilskjerm
+        if (errorMessage != null) {
+            Text(
+                "${errorMessage}",
+                Modifier.padding(16.dp)
+            )
+        }
+
+
+
+        LazyColumn() {
+            items(forecast) { item ->
+                WeatherCard(
+                    dato = item.dato,
+                    temperatur = item.temperatur,
+                    symbolCode = item.symbolCode
+                )
+
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.hentWeatherForBruker(context)
+    }
+
+}
+
+/*
+@Composable
+fun WeatherItem(forecast: WeatherForecast) {
+    Column(modifier = Modifier.padding(16.dp)) {
+        Text(text=forecast.dato)
+        Text(text="${forecast.temperatur ?: "N/A"} °C")
+    }
+}
+*/
+
+@Composable
+fun WeatherCard(dato: String, temperatur: Double, symbolCode: String) {
+    val iconRes = when (symbolCode) {
+        "clearsky_day" -> R.drawable.sun
+        "fair_day" -> R.drawable.sun
+        "cloudy" -> R.drawable.cloudy_1_
+        "partlycloudy_day" -> R.drawable.day_partial_cloud
+        "rain" -> R.drawable.heavy_rain
+        "fog" -> R.drawable.fog
+        "lightrain" -> R.drawable.heavy_rain
+        "heavyrain" -> R.drawable.heavy_rain
+        "clearsky_night" -> R.drawable.justnight
+        "partlycloudy_night" -> R.drawable.cloud_night
+        "fair_night" -> R.drawable.cloud_night
+
+
+        else -> R.drawable.warning
+    }
+
+    val timeFormatted = try {
+        val parsed = Instant.parse(dato)
+        val formatter = DateTimeFormatter.ofPattern("dd.MM : HH:mm")
+            .withZone(ZoneId.systemDefault())
+        formatter.format(parsed)
+    } catch (e: Exception) {
+        dato
+    }
+    Card (
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(10.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFBBDEFB)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text("${timeFormatted}", fontSize = 20.sp)
+                Text("${temperatur}°C", fontSize = 20.sp)
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Image(
+                painter = painterResource(id = iconRes),
+                contentDescription = symbolCode,
+                modifier = Modifier.size(100.dp)
+            )
+        }
+    }
+}
+
+/*
 @Composable
 fun WeatherScreen() {
     val weatherData = listOf(
@@ -124,3 +315,4 @@ fun WeatherDetailPopup(day: WeatherDay, onDismiss: () -> Unit) {
         }
     }
 }
+ */
