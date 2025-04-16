@@ -1,10 +1,10 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
-import WeatherScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.AppNavigator
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.Gruppe_40_prosjektTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Gruppe_40_prosjektTheme {
-               WeatherScreen()
+              AppNavigator()
             }
         }
     }
