@@ -33,6 +33,7 @@ fun AppNavigator() {
     val navController = rememberNavController()
     val viewModel: WeatherViewModel = viewModel()
 
+
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { innerPadding ->
@@ -41,7 +42,7 @@ fun AppNavigator() {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { HomeScreen(viewModel) }
+            composable("home") { HomeScreen() }
             composable("notifications") { NotificationScreen2() }
             composable("weather") { WeatherScreen() }
         }
@@ -55,7 +56,11 @@ fun BottomNavigationBar(navController: NavHostController) {
         NavigationBarItem(
             label = { Text("Vær") },
             selected = false,
-            onClick = { navController.navigate("weather") },
+            onClick = { navController.navigate("weather") {
+                //sikrer at skjermen ikke starter på nytt
+                launchSingleTop = true
+                restoreState = true
+            } },
             icon = {
                 Icon(
                     painter = painterResource(R.drawable.day_partial_cloud),
@@ -68,7 +73,10 @@ fun BottomNavigationBar(navController: NavHostController) {
         NavigationBarItem(
             label = { Text("Hjem") },
             selected = false,
-            onClick = { navController.navigate("home") },
+            onClick = { navController.navigate("home") {
+                launchSingleTop = true
+                restoreState = true
+            } },
             icon = { Icon(Icons.Outlined.Home, contentDescription = "Hjem") }
         )
 

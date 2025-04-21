@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 /*
@@ -160,11 +161,12 @@ fun HomeScreen() {
 }*/
 
 @Composable
-fun HomeScreen(viewModel: WeatherViewModel) { // Accept ViewModel as a parameter
+fun HomeScreen(viewModel: WeatherViewModel = viewModel()) { // Accept ViewModel as a parameter
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = viewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
+
 
     Column(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -214,7 +216,7 @@ fun HomeScreen(viewModel: WeatherViewModel) { // Accept ViewModel as a parameter
 
         Spacer(modifier = Modifier.height(16.dp))
         Box(modifier = Modifier.fillMaxSize().border(2.dp, Color.Black)) {
-            MapView(viewModel) // Pass the ViewModel's selectedOption
+            MapView(viewModel = viewModel) // Pass the ViewModel's selectedOption
         }
     }
 }

@@ -5,14 +5,20 @@ import android.location.Location
 import android.util.Log
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
@@ -20,8 +26,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.LocalDate
 
 class WeatherViewModel : ViewModel() {
-    private val _weatherListe = mutableStateOf<List<WeatherForecast>> (emptyList())
-    val weatherListe: State<List<WeatherForecast>> = _weatherListe
+    private val _weatherListe = MutableStateFlow<List<WeatherForecast>>(emptyList())
+    val weatherListe: StateFlow<List<WeatherForecast>> = _weatherListe
 
     private val _locationNavn = mutableStateOf("Din posisjon")
     val locationNavn: State<String> = _locationNavn
@@ -31,6 +37,41 @@ class WeatherViewModel : ViewModel() {
 
     private val _locationAccessDenied = mutableStateOf(false)
     val locationAccessDenied: State<Boolean> = _locationAccessDenied
+
+
+    /*
+    // markers mk1:
+
+    private val repository = MarkerRepository()
+
+    val bruker_markers = repository.markers
+
+    fun leggTilMarkoer(markoer: InteractableMarkers) {
+        repository.leggTilMarker(markoer)
+    }
+    fun oppdaterMarkoerer(nyListe: List<InteractableMarkers>) {
+        repository.settMarker(nyListe)
+    }
+    */
+    //markers mk2:
+    //val the_markers = MarkerRepository.markers
+    val the_markers: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
+
+
+
+    fun leggTilMarkor(mark: InteractableMarkers) {
+        MarkerRepository.leggTil(mark)
+
+    }
+
+    fun fjernEtMarkor(mark: InteractableMarkers) {
+        MarkerRepository.fjern(mark)
+    }
+
+    fun fjernAlleMarkorer() {
+        MarkerRepository.fjernAlle()
+    }
+
 /*
     init {
         locationHelper = LocationHelper()

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.google.android.gms.maps.model.CameraPosition
@@ -39,10 +40,11 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
+import androidx.compose.runtime.getValue
 
   
 @Composable
-fun MapView(viewModel: WeatherViewModel) {
+fun MapView(viewModel: WeatherViewModel = viewModel()) {
     val context = LocalContext.current
     //laster opp kart stil
     val mapStyle = loadMapStyle()
@@ -54,10 +56,12 @@ fun MapView(viewModel: WeatherViewModel) {
     // knapp for å legge til markører
     var markerMode by remember { mutableStateOf(false) }
     // markører som blir husket
-    val markers = remember { mutableStateListOf<InteractableMarkers>() }
+    //val markerListe = remember { mutableStateListOf<InteractableMarkers>() }
+    //val markers = viewModel.the_markers
+    val markers by viewModel.the_markers.collectAsState()
     var valgtMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
-    var markerCount by remember { mutableIntStateOf(1) }
-
+    //var markerCount by remember { mutableIntStateOf(1) }
+    var isDisposable by remember { mutableStateOf(false) }
 
 
     var mapProperties by remember { mutableStateOf(
@@ -106,13 +110,16 @@ fun MapView(viewModel: WeatherViewModel) {
                 cameraPositionState = cameraPositionState,
                 onMapClick = { latLng ->
                     if (markerMode) {
+
                         val newMarker = InteractableMarkers(
-                            id = markerCount,
+                            id = 0,
                             position = latLng,
-                            name = "Marker_${markerCount}"
+                            name = "Marker_${markers.size + 1}"
                         )
-                        markers.add(newMarker)
-                        markerCount+=1
+                        //markerListe.add(newMarker)
+                        //viewModel.leggTilMarkoer(newMarker)
+                        viewModel.leggTilMarkor(newMarker)
+
                     }
                 }
             ) {
@@ -123,6 +130,7 @@ fun MapView(viewModel: WeatherViewModel) {
                         onClick = {
                             if (!markerMode) {
                                 valgtMarker = marker
+                                viewModel.hentWeatherForLocation(marker.position.latitude, marker.position.longitude)
                             }
                             true
                         }
@@ -195,11 +203,12 @@ fun MapView(viewModel: WeatherViewModel) {
                                     Text("Lagre")
                                 }
                                 Button(onClick = {
-                                    markers.remove(thisMarker)
+                                    //markerListe.remove(thisMarker)
+                                    viewModel.fjernEtMarkor(thisMarker)
                                     valgtMarker = null
                                 }) {
                                     Image(
-                                        painter = painterResource(R.drawable.bin),
+                                        painter = painterResource(R.drawable.bin2),
                                         contentDescription = "Fjern marker",
                                         modifier = Modifier.size(50.dp)
                                     )
@@ -213,9 +222,10 @@ fun MapView(viewModel: WeatherViewModel) {
                     }
                 }
             }
+            if (markers.isEmpty()) {
             Button(
                 onClick = {
-                    markers.clear()
+
                 },
                 modifier = Modifier
                     //.align(Alignment.TopStart)
@@ -223,11 +233,28 @@ fun MapView(viewModel: WeatherViewModel) {
             ) {
                 Image(
                     painter = painterResource(R.drawable.bin),
-                    contentDescription = "Fjerner alle markers",
+                    contentDescription = "Kan ikke fjerne noen markers",
                     modifier = Modifier.size(50.dp)
                 )
             }
             }
+            else {
+                Button(
+                    onClick = {
+                        //markerListe.clear()
+                        viewModel.fjernAlleMarkorer()
+                    },
+                    modifier = Modifier
+                        .padding(top = 70.dp)
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.bin2),
+                        contentDescription = "Fjerner alle markers",
+                        modifier = Modifier.size(50.dp)
+                    )
+                }
+            }
+        }
         }
     }
 
@@ -292,8 +319,8 @@ fun ToggleButtonForMarker(
             )
         }
     }
-
 }
+
 
 
 
