@@ -1,8 +1,5 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
-import android.content.Context
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,16 +32,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.datastore.preferences.core.*
-import androidx.datastore.preferences.preferencesDataStore
-import kotlinx.coroutines.flow.first
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.notification.NotificationDataDummy
-
-//val Context.dataStore by preferencesDataStore(name = "notifications")
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
@@ -156,7 +145,7 @@ fun NotificationCard(
 fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = feature.properties.eventAwarenessName ?: "Ukjent tittel") },
+        title = { Text(text = feature.properties.eventAwarenessName) },
         text = {
             Column (
                 modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp, max = 400.dp).verticalScroll(rememberScrollState())
@@ -166,7 +155,7 @@ fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
                         withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
                             append("Område: ")
                         }
-                        append(feature.properties.area ?: "Ukjent")
+                        append(feature.properties.area)
                     }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -193,18 +182,18 @@ fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
                         withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
                             append("Sikkerhet: ")
                         }
-                        append(feature.properties.certainty ?: "Ukjent")
+                        append(feature.properties.certainty)
                     }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = "Beskrivelse:", fontWeight = FontWeight.Bold)
-                Text(text = feature.properties.description ?: "Ingen beskrivelse tilgjengelig")
+                Text(text = feature.properties.description)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = "Konsekvenser:", fontWeight = FontWeight.Bold)
-                Text(text = feature.properties.consequences ?: "Ingen konsekvenser oppgitt")
+                Text(text = feature.properties.consequences)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = "Instruksjoner:", fontWeight = FontWeight.Bold)
-                Text(text = feature.properties.instruction ?: "Ingen instruksjoner oppgitt")
+                Text(text = feature.properties.instruction)
             }
         },
         confirmButton = {
