@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.InstantDetails
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.HourlyWeather
@@ -56,7 +57,8 @@ fun WeatherScreen() {
 
 @Composable
 fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
-    val forecast by viewModel.weatherListe
+    //val forecast by viewModel.weatherListe
+    val forecast by viewModel.weatherListe.collectAsState()
     val context = LocalContext.current
 
     val locationNavn = viewModel.locationNavn.value
@@ -67,11 +69,31 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 
     val locationAccessDenied = viewModel.locationAccessDenied.value
 
+    // markers:
+
+    val markers by viewModel.the_markers.collectAsState()
+    //val markers = viewModel.the_markers
+
+    val alternatives = buildList {
+        if (!locationAccessDenied) add("Din posisjon")
+        add("Bergen")
+        addAll(markers.map { it.name })
+    }
+
+
     LaunchedEffect(valgtGreie) {
         when (valgtGreie) {
             "Bergen" -> viewModel.hentWeatherForLocation(60.39299, 5.32415, "Bergen")
-
-            else -> viewModel.hentWeatherForBruker(context)
+            "Din posisjon" -> viewModel.hentWeatherForBruker(context)
+            else -> {
+                val valgt = markers.find { it.name == valgtGreie }
+                valgt?.let {
+                    viewModel.hentWeatherForLocation(
+                        it.position.latitude,
+                        it.position.longitude
+                    )
+                }
+            }
         }
     }
 
@@ -87,6 +109,22 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
+            alternatives.forEach { alternative ->
+                val blocked = alternative == "Din posisjon" && locationAccessDenied
+                DropdownMenuItem(
+                    text = { Text(alternative) },
+                    onClick = {
+                        if (!blocked) {
+                            valgtGreie = alternative
+                            expanded = false
+                        }
+                    },
+                    enabled = !blocked
+                )
+
+            }
+        }
+            /*
             DropdownMenuItem(
                 text = { Text("Din posisjon") },
                 onClick = {
@@ -102,13 +140,13 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                     expanded = false
                 }
             )
-        }
+        }*/
 
 
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            "Vær for: ${locationNavn}",
+            "Vær for: ${valgtGreie}",
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
                 .padding(bottom = 10.dp)
