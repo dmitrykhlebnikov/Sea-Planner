@@ -54,17 +54,16 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.datastore.preferences)
+    implementation("androidx.datastore:datastore-preferences:1.0.0")
     implementation(libs.play.services.location)
     implementation(files("../libs/jgribx-jdk8.jar"))
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.cio)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx.json)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.coil.compose)
-    implementation(libs.coil3.coil.network.okhttp)
-    implementation(libs.androidx.media3.common.ktx)
+    implementation("io.ktor:ktor-client-core:3.1.1")
+    implementation("io.ktor:ktor-client-cio:3.1.1")
+    implementation("io.ktor:ktor-client-content-negotiation:3.1.1")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.1.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
+    implementation("io.coil-kt.coil3:coil-compose:3.1.0")
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.1.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -82,19 +81,27 @@ dependencies {
     implementation(libs.logging.interceptor) // Logging interceptor
 
     // Maps
-    implementation(libs.maps.compose)
-    implementation(libs.play.services.maps)
+    implementation("com.google.maps.android:maps-compose:4.3.0")
+    implementation("com.google.android.gms:play-services-maps:18.2.0")
 
     // Core Compose
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.ui)
+    implementation("androidx.activity:activity-compose:1.8.0")
+    implementation("androidx.compose.ui:ui:1.5.4")
 
     // Google Maps Compose (MUST be version 2.0.0 or higher)
-    implementation(libs.maps.compose)
+    implementation("com.google.maps.android:maps-compose:2.14.0")
 
+    // Play Services Maps SDK
+    implementation("com.google.android.gms:play-services-maps:18.2.0")
+
+
+    //google maps dependency:
+    implementation("com.google.android.gms:play-services-maps:19.1.0")
     //enda en dependency for google maps
-    implementation(libs.androidx.fragment.ktx)
+    implementation("androidx.fragment:fragment-ktx:1.6.2")
 
     // en annen mainActivity greie for Google maps
     implementation(libs.androidx.appcompat)
+    implementation ("org.slf4j:slf4j-api:1.7.30" )
+    implementation ("org.slf4j:slf4j-simple:1.7.30")
 }

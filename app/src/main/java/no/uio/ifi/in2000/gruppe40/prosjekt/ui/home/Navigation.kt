@@ -28,12 +28,11 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()
-    val viewModel: WeatherViewModel = viewModel()
-
-
+    val weatherviewModel: WeatherViewModel = viewModel()
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { innerPadding ->
@@ -42,8 +41,8 @@ fun AppNavigator() {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { HomeScreen(viewModel) }
-            composable("notifications") { NotificationScreen() }
+            composable("home") { HomeScreen(weatherviewModel) }
+            composable("notifications") {NotificationScreen2()}
             composable("weather") { WeatherScreen() }
         }
     }

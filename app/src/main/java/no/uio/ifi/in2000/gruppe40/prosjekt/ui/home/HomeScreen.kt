@@ -34,6 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.rememberCameraPositionState
+import no.uio.ifi.in2000.gruppe40.prosjekt.MapView
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
@@ -173,16 +182,19 @@ fun HomeScreen() {
     }
 }*/
 
-/*
 @Composable
-fun HomeScreen(viewModel: WeatherViewModel) {
+fun HomeScreen(weatherviewModel: WeatherViewModel) {
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
-    val selectedOption = viewModel.selectedOption
+    val selectedOption = weatherviewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
 
+    val boatViewModel: BoatViewModel = viewModel() // henter BoatViewModel
+
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.Top
     ) {
         Text("Hjemskjerm", style = MaterialTheme.typography.headlineMedium)
@@ -218,7 +230,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
                         DropdownMenuItem(
                             text = { Text(option) },
                             onClick = {
-                                viewModel.updateSelectedOption(option)
+                                weatherviewModel.updateSelectedOption(option)
                                 expanded = false
                             }
                         )
@@ -228,8 +240,17 @@ fun HomeScreen(viewModel: WeatherViewModel) {
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        Box(modifier = Modifier.fillMaxSize().border(2.dp, Color.Black)) {
-            MapView(viewModel)
+
+        //Kartet med både vær og båter
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .border(2.dp, Color.Black)
+        ) {
+            MapView(
+                weatherViewModel = weatherviewModel,
+                boatViewModel = boatViewModel
+            )
         }
     }
 }*/

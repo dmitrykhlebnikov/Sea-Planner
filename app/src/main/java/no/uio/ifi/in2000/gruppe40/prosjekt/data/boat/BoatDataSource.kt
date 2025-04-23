@@ -15,19 +15,35 @@ import kotlinx.serialization.json.Json
 
 @Serializable
 data class Boat(
-    val courseOverGround: Double,
+    val courseOverGround: Double?,
     val latitude: Double,
     val longitude: Double,
-    val name: String,
+    val name: String?,
     val rateOfTurn: Float?,
     val shipType: Float?,
-    val speedOverGround: Double,
+    val speedOverGround: Double?,
     val trueHeading: Float?,
     val navigationalStatus: Float?,
-    val mmsi: Long,
-    val msgtime: String
-
-)
+    val mmsi: Long?,
+    val msgtime: String?
+) {
+    override fun toString(): String {
+        return buildString {
+            append("Boat:\n")
+            append("  courseOverGround: ${courseOverGround ?: "N/A"}\n")
+            append("  latitude: $latitude\n")
+            append("  longitude: $longitude\n")
+            append("  name: ${name ?: "N/A"}\n")
+            append("  rateOfTurn: ${rateOfTurn ?: "N/A"}\n")
+            append("  shipType: ${shipType ?: "N/A"}\n")
+            append("  speedOverGround: ${speedOverGround ?: "N/A"}\n")
+            append("  trueHeading: ${trueHeading ?: "N/A"}\n")
+            append("  navigationalStatus: ${navigationalStatus ?: "N/A"}\n")
+            append("  mmsi: ${mmsi ?: "N/A"}\n")
+            append("  msgtime: ${msgtime ?: "N/A"}\n")
+        }
+    }
+}
 
 @Serializable
 data class BearerKey(
@@ -55,13 +71,17 @@ suspend fun getBoatAPI(): List<Boat> {
     )
 
     val bearerKey: BearerKey = keyResponse.body()
-    println(bearerKey.access_token)
 
-    val boatResponse = client.get("https://historic.ais.barentswatch.no/v1/historic/trackslast24hours/257111020") {
+    val boatResponse = client.get("https://live.ais.barentswatch.no/v1/latest/combined") {
         headers.append(HttpHeaders.Authorization, "Bearer ${bearerKey.access_token}")
     }
 
     val boats: List<Boat> = boatResponse.body()
 
-    return boats
+    val vestlandskystBoats = boats.filter { boat ->
+        boat.latitude in 59.3..61.6 && boat.longitude in 3.5..6.5
+    }
+
+    return vestlandskystBoats
 }
+
