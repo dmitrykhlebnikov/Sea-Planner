@@ -46,7 +46,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.rememberCameraPositionState
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.hentLatLngFraSted
 import java.util.Locale
 
 /*

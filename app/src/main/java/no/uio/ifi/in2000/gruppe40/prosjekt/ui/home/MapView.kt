@@ -57,10 +57,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
     //laster opp kart stil
     val mapStyle = loadMapStyle()
     // begrenset kart bare for Norge
+    /*
     val bareNorge = LatLngBounds(
         LatLng(57.0, 4.0),  //grense på sør-vest
         LatLng(71.5, 31.0) //grense på nord-øst
-    )
+    )*/
     // knapp for å legge til markører
     var markerMode by remember { mutableStateOf(false) }
     // markører som blir husket
@@ -76,7 +77,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
         MapProperties(
             isMyLocationEnabled = false,
             // begrenser kartet til bare Norge
-            latLngBoundsForCameraTarget = bareNorge,
+            latLngBoundsForCameraTarget = viewModel.bareNorge,
             minZoomPreference = 6f,
             maxZoomPreference = 15f,
             mapStyleOptions = mapStyle
@@ -119,6 +120,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
             )
         }
     }
+
     val weatherData = viewModel.weatherData // Get data from ViewModel
 
     Column(
