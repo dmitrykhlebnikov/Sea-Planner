@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
@@ -29,15 +32,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.rememberCameraPositionState
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.hentLatLngFraSted
 import java.util.Locale
 
 /*
@@ -237,10 +246,15 @@ fun HomeScreen(viewModel: WeatherViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(viewModel: WeatherViewModel) {
+    //for søkefelt
+    var searchText by remember { mutableStateOf("") }
+    var searchResultLatLng by remember { mutableStateOf<LatLng?>(null) }
+    val context = LocalContext.current
+
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = viewModel.selectedOption
-    var searchText by remember { mutableStateOf("") }
+
 
     Column(
         modifier = Modifier
@@ -266,7 +280,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             )
         }
 
-        // 🔍 Styled Search Field
+        // Styled Search Field
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -279,6 +293,11 @@ fun HomeScreen(viewModel: WeatherViewModel) {
                 label = { Text("Søk etter sted") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
+                //
+                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    viewModel.settZoomPostion(searchText, context)
+                }),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     unfocusedIndicatorColor = Color.Gray,
@@ -288,7 +307,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             )
         }
 
-        // 📋 Dropdown menu
+        // Dropdown menu
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -334,7 +353,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             }
         }
 
-        // 🗺 Map view in card
+        // Map view in card
         Card(
             modifier = Modifier
                 .fillMaxSize()

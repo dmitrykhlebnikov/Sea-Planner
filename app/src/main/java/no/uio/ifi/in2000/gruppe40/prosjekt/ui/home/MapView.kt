@@ -35,6 +35,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.runtime.getValue
+import com.google.android.gms.maps.CameraUpdateFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
@@ -50,6 +51,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
     var selectedAlert by remember { mutableStateOf<Feature?>(null) }
     var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    val initialZoomPosition by viewModel.initialZoomPosition.collectAsState()
+
     //laster opp kart stil
     val mapStyle = loadMapStyle()
     // begrenset kart bare for Norge
@@ -106,7 +110,15 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
         }
     }
 
-
+    //når inititalZoomPosition endrer seg, vil kartet flytte seg
+    LaunchedEffect(initialZoomPosition) {
+        initialZoomPosition?.let {
+            cameraPositionState.animate(
+                update = CameraUpdateFactory.newLatLngZoom(it, 12f),
+                durationMs = 1000
+            )
+        }
+    }
     val weatherData = viewModel.weatherData // Get data from ViewModel
 
     Column(
@@ -148,7 +160,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
                         }
                     )
                 }
-
 
                 // Draw heatmaps for rain and wave height
                 if (viewModel.selectedOption == "nedbør" || viewModel.selectedOption == "bølgehøyde") {

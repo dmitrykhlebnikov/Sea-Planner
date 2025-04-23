@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.MarkerRepository
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.hentLatLngFraSted
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
@@ -29,18 +30,34 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.LocalDate
 
 class WeatherViewModel : ViewModel() {
+    //henter vær
     private val _weatherListe = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val weatherListe: StateFlow<List<WeatherForecast>> = _weatherListe
 
+    //πosisjoner for værskjerm som vil vise vær
     private val _locationNavn = mutableStateOf("Din posisjon")
     val locationNavn: State<String> = _locationNavn
 
+    //Feilmelding
     private val _errorMessage = mutableStateOf<String?>(null)
     val errorMessage: State<String?> = _errorMessage
 
+    //Tillattelse for å vise brukerens posisjon
     private val _locationAccessDenied = mutableStateOf(false)
     val locationAccessDenied: State<Boolean> = _locationAccessDenied
 
+    //for søkefeltet
+    private val _initialZoomPosition = MutableStateFlow<LatLng?>(null)
+    val initialZoomPosition: StateFlow<LatLng?> = _initialZoomPosition
+
+
+    fun settZoomPostion(sted: String, context: Context) {
+        viewModelScope.launch {
+            val result = hentLatLngFraSted(sted, context)
+            _initialZoomPosition.value = result
+        }
+
+    }
 
     /*
     // markers mk1:
@@ -58,6 +75,8 @@ class WeatherViewModel : ViewModel() {
     */
     //markers mk2:
     //val the_markers = MarkerRepository.markers
+
+    //henter markører fra MarkerRepository
     val the_markers: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
 
 
