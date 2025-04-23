@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -22,8 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 /*
@@ -159,8 +172,9 @@ fun HomeScreen() {
     }
 }*/
 
+/*
 @Composable
-fun HomeScreen(viewModel: WeatherViewModel) { // Accept ViewModel as a parameter
+fun HomeScreen(viewModel: WeatherViewModel) {
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = viewModel.selectedOption
@@ -214,7 +228,116 @@ fun HomeScreen(viewModel: WeatherViewModel) { // Accept ViewModel as a parameter
 
         Spacer(modifier = Modifier.height(16.dp))
         Box(modifier = Modifier.fillMaxSize().border(2.dp, Color.Black)) {
-            MapView(viewModel) // Pass the ViewModel's selectedOption
+            MapView(viewModel)
+        }
+    }
+}*/
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(viewModel: WeatherViewModel) {
+    var expanded by remember { mutableStateOf(false) }
+    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
+    val selectedOption = viewModel.selectedOption
+    var searchText by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .background(MaterialTheme.colorScheme.background),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "BåtGreier",
+                style = MaterialTheme.typography.headlineMedium
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Image(
+                painter = painterResource(id = R.drawable.sailing_boat), // your app icon
+                contentDescription = "Boat icon",
+                modifier = Modifier.size(32.dp)
+            )
+        }
+
+        // 🔍 Styled Search Field
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                //.background(Color.White)
+        ) {
+            OutlinedTextField(
+                value = searchText,
+                onValueChange = { searchText = it },
+                label = { Text("Søk etter sted") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.outlinedTextFieldColors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = Color.Gray,
+                    //textColor = Color.Black,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+        }
+
+        // 📋 Dropdown menu
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp)),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+            ) {
+                Text(text = selectedOption.capitalize())
+                Icon(
+                    imageVector = Icons.Default.ArrowDropDown,
+                    contentDescription = "Dropdown arrow"
+                )
+            }
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, Color.Black, RoundedCornerShape(8.dp))
+            ) {
+                options.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.capitalize()) },
+                        onClick = {
+                            viewModel.updateSelectedOption(option)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        // 🗺 Map view in card
+        Card(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            MapView(viewModel)
         }
     }
 }
+
+
