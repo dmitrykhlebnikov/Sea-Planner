@@ -2,25 +2,19 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.widget.Button
-import android.widget.ToggleButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
-//import androidx.compose.foundation.layout.FlowRowScopeInstance.weight
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
-import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -41,10 +35,20 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.runtime.getValue
+import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
+import no.uio.ifi.in2000.gruppe40.prosjekt.isOverlap
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 
-  
+
 @Composable
 fun MapView(viewModel: WeatherViewModel = viewModel()) {
+    val alertPolygons = viewModel.alertPolygons
+    val selectedAlerts = viewModel.selectedAlerts
+    var selectedAlert by remember { mutableStateOf<Feature?>(null) }
+    var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     //laster opp kart stil
     val mapStyle = loadMapStyle()
@@ -84,7 +88,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(Unit, alertPolygons) {
+        viewModel.fetchMetalerts()
+
         if (ContextCompat.checkSelfPermission(
                 context, Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
@@ -93,7 +99,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
         } else {
             locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
         }
+
+        val overlappingAlerts = findOverlappingAlerts(alertPolygons)
+        if (overlappingAlerts.size > 1) {
+            showOverlappingAlertsDialog = true
+        }
     }
+
 
     val weatherData = viewModel.weatherData // Get data from ViewModel
 
@@ -159,6 +171,53 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
                             width = 5f
                         )
                     }
+                }
+
+                alertPolygons.forEach { alertPolygon ->
+                    val fillColor =
+                        parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
+                    Polygon(
+                        points = alertPolygon.coordinates,
+                        fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
+                        strokeColor = fillColor,
+                        strokeWidth = 3f,
+                        clickable = true,
+                        onClick = {
+                            val overlapping = alertPolygons.filter { other ->
+                                other.feature != alertPolygon.feature &&
+                                        isOverlap(alertPolygon.coordinates, other.coordinates)
+                            }.map { it.feature }
+
+                            if (overlapping.isNotEmpty()) {
+                                viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
+                                selectedAlert = null
+                                showOverlappingAlertsDialog = true
+                            } else {
+                                viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
+                                selectedAlert = alertPolygon.feature
+                                showOverlappingAlertsDialog = false
+                            }
+                        }
+                    )
+                }
+                if (showOverlappingAlertsDialog && selectedAlerts.size > 1) {
+                    OverlappingAlertList(
+                        alerts = selectedAlerts,
+                        onDismiss = {
+                            viewModel.updateSelectedAlerts(emptyList())
+                            showOverlappingAlertsDialog = false  // Lukk dialogen
+                        },
+                        onSelect = { alert ->
+                            selectedAlert = alert
+                        }
+                    )
+                }
+
+                if (selectedAlert != null) {
+                    NotificationDetailDialog(
+                        feature = selectedAlert!!,
+                        onDismiss = { selectedAlert = null }  // Hvis brukeren lukker dialogen
+                    )
                 }
             }
 
@@ -320,6 +379,38 @@ fun ToggleButtonForMarker(
         }
     }
 }
+
+@Composable
+fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
+    val context = LocalContext.current
+    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
+    }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        // Request location permission if needed
+        if (ContextCompat.checkSelfPermission(
+                context, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
+        } else {
+            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    return Pair(mapProperties, cameraPositionState)
+}
+
 
 
 

@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
 import com.google.android.gms.maps.model.LatLng
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 
 data class BoundingBox(val left: Double, val right: Double, val top: Double, val bottom: Double)
 

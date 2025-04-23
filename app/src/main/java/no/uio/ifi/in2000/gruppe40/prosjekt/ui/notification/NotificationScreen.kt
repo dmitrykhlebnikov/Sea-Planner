@@ -1,6 +1,8 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
 import android.content.Context
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,15 +40,14 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.notification.NotificationDataDummy
 
-val Context.dataStore by preferencesDataStore(name = "notifications")
-import no.uio.ifi.in2000.gruppe40.prosjekt.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.RetrofitClient
+//val Context.dataStore by preferencesDataStore(name = "notifications")
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NotificationScreen() {
 
@@ -110,7 +111,6 @@ fun NotificationScreen() {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NotificationCard(
     feature: Feature,
@@ -152,7 +152,6 @@ fun NotificationCard(
 }
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     AlertDialog(
@@ -216,7 +215,6 @@ fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     )
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 fun formatDateTime(dateTimeString: String?): String {
     return try {
         val parsedDate = ZonedDateTime.parse(dateTimeString)

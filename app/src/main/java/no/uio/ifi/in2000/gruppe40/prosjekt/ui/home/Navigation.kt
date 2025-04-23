@@ -22,12 +22,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationScreen2
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()
@@ -44,9 +44,6 @@ fun AppNavigator() {
         ) {
             composable("home") { HomeScreen(viewModel) }
             composable("notifications") { NotificationScreen() }
-        ) {
-            composable("home") { HomeScreen() }
-            composable("notifications") { NotificationScreen2() }
             composable("weather") { WeatherScreen() }
         }
     }

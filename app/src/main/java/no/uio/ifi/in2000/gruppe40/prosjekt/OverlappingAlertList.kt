@@ -14,9 +14,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 
 @Composable
-fun OverlappingAlertList(alerts: List<Feature>, onDismiss: () -> Unit, onSelect: (Feature) -> Unit) {
+fun OverlappingAlertList(
+    alerts: List<Feature>,
+    onDismiss: () -> Unit,
+    onSelect: (Feature) -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = "Flere overlappende varsler") },
@@ -24,17 +29,26 @@ fun OverlappingAlertList(alerts: List<Feature>, onDismiss: () -> Unit, onSelect:
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 alerts.forEach { alert ->
                     Card(
-                        modifier = Modifier.fillMaxWidth().padding(8.dp).clickable { onSelect(alert) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                            .clickable { onSelect(alert) },
                         shape = MaterialTheme.shapes.medium
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text(text = "Varsel: ${alert.properties.eventAwarenessName}, ${alert.properties.area}",
-                                style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = "Varsel: ${alert.properties.eventAwarenessName ?: "Ukjent"}, ${alert.properties.area ?: "Ukjent område"}",
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onDismiss() }) { Text("Lukk") } }
+        confirmButton = {
+            TextButton(onClick = { onDismiss() }) {
+                Text("Lukk")
+            }
+        }
     )
 }

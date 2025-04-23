@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
+import java.util.Locale
 
 /*
 @Composable
@@ -278,12 +279,10 @@ fun HomeScreen(viewModel: WeatherViewModel) {
                 label = { Text("Søk etter sted") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                colors = TextFieldDefaults.outlinedTextFieldColors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.Gray,
-                    //textColor = Color.Black,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                    focusedLabelColor = MaterialTheme.colorScheme.primary
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = Color.Gray,
+                    cursorColor = MaterialTheme.colorScheme.primary
                 ),
                 shape = RoundedCornerShape(12.dp)
             )
@@ -301,7 +300,11 @@ fun HomeScreen(viewModel: WeatherViewModel) {
                     contentColor = MaterialTheme.colorScheme.onSurface
                 )
             ) {
-                Text(text = selectedOption.capitalize())
+                Text(text = selectedOption.replaceFirstChar {
+                    if (it.isLowerCase()) it.titlecase(
+                        Locale.getDefault()
+                    ) else it.toString()
+                })
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = "Dropdown arrow"
@@ -317,7 +320,11 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             ) {
                 options.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(option.capitalize()) },
+                        text = { Text(option.replaceFirstChar {
+                            if (it.isLowerCase()) it.titlecase(
+                                Locale.getDefault()
+                            ) else it.toString()
+                        }) },
                         onClick = {
                             viewModel.updateSelectedOption(option)
                             expanded = false
