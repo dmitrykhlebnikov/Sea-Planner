@@ -15,7 +15,6 @@ fun loadMapStyle(): MapStyleOptions? {
     return try {
         val json = context.resources.openRawResource(R.raw.stil1).bufferedReader().use {it.readText().trimIndent()}
         // Laster inn JSON-stilen
-        Log.e("Mapstyle", "Loaded JSON: $json")
         MapStyleOptions(json)
     } catch (e: Exception) {
         Log.e("Mapstyle", "Stilen funker ikke as..", e)
