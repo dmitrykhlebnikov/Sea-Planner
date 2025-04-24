@@ -51,7 +51,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
-
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.bitmapDescriptorFromVector
 
 
 @Composable

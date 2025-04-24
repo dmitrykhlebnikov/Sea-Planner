@@ -1,14 +1,25 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Divider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -35,21 +46,54 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.runtime.getValue
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
+import no.uio.ifi.in2000.gruppe40.prosjekt.ShowBoats
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
 import no.uio.ifi.in2000.gruppe40.prosjekt.isOverlap
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 
 
+
+fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int): BitmapDescriptor {
+    val vectorDrawable = ContextCompat.getDrawable(context, vectorResId)!!
+    val width = 50
+    val height = 50
+
+    vectorDrawable.setBounds(0, 0, width, height)
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    vectorDrawable.draw(canvas)
+    return BitmapDescriptorFactory.fromBitmap(bitmap)
+}
+
+
 @Composable
-fun MapView(viewModel: WeatherViewModel = viewModel()) {
+fun MapView(viewModel: WeatherViewModel = viewModel() ) {
+
     val alertPolygons = viewModel.alertPolygons
     val selectedAlerts = viewModel.selectedAlerts
     var selectedAlert by remember { mutableStateOf<Feature?>(null) }
     var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val boatViewModel: BoatViewModel = viewModel()
+
+
+    // for båter:
+    val allBoats        by boatViewModel.allBoats.collectAsState()
+    val fishingBoats    by boatViewModel.fishingBoats.collectAsState()
+    val towingBoats     by boatViewModel.towingBoats.collectAsState()
+    val sailingBoats    by boatViewModel.sailingBoats.collectAsState()
+    val enforcementBoats by boatViewModel.enforcementBoats.collectAsState()
+    val commercialBoats by boatViewModel.commercialBoats.collectAsState()
+    val medicalBoats    by boatViewModel.medicalBoats.collectAsState()
+    val divingBoats     by boatViewModel.divingBoats.collectAsState()
+
+
     //laster opp kart stil
     val mapStyle = loadMapStyle()
     // begrenset kart bare for Norge
@@ -57,15 +101,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
         LatLng(57.0, 4.0),  //grense på sør-vest
         LatLng(71.5, 31.0) //grense på nord-øst
     )
+
+
+
     // knapp for å legge til markører
     var markerMode by remember { mutableStateOf(false) }
-    // markører som blir husket
-    //val markerListe = remember { mutableStateListOf<InteractableMarkers>() }
-    //val markers = viewModel.the_markers
     val markers by viewModel.the_markers.collectAsState()
     var valgtMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
-    //var markerCount by remember { mutableIntStateOf(1) }
-    var isDisposable by remember { mutableStateOf(false) }
 
 
     var mapProperties by remember { mutableStateOf(
@@ -107,6 +149,30 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
     }
 
 
+    var menuExpanded     by remember { mutableStateOf(false) }
+    var showAll          by remember { mutableStateOf(false) }
+    var showFishing      by remember { mutableStateOf(false) }
+    var showTowing       by remember { mutableStateOf(false) }
+    var showSailing      by remember { mutableStateOf(false) }
+    var showEnforcement  by remember { mutableStateOf(false) }
+    var showCommercial   by remember { mutableStateOf(false) }
+    var showMedical      by remember { mutableStateOf(false) }
+    var showDiving       by remember { mutableStateOf(false) }
+
+    val boatsToShow = when {
+        showAll         -> allBoats
+        showFishing     -> fishingBoats
+        showTowing      -> towingBoats
+        showSailing     -> sailingBoats
+        showEnforcement -> enforcementBoats
+        showCommercial  -> commercialBoats
+        showMedical     -> medicalBoats
+        showDiving      -> divingBoats
+        else            -> emptyList()
+    }
+
+
+
     val weatherData = viewModel.weatherData // Get data from ViewModel
 
     Column(
@@ -142,12 +208,16 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
                         onClick = {
                             if (!markerMode) {
                                 valgtMarker = marker
-                                viewModel.hentWeatherForLocation(marker.position.latitude, marker.position.longitude)
+                                viewModel.hentWeatherForLocation(
+                                    marker.position.latitude,
+                                    marker.position.longitude
+                                )
                             }
                             true
                         }
                     )
                 }
+
 
 
                 // Draw heatmaps for rain and wave height
@@ -218,6 +288,86 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
                         feature = selectedAlert!!,
                         onDismiss = { selectedAlert = null }  // Hvis brukeren lukker dialogen
                     )
+                }
+
+                ShowBoats(context = context, boats = boatsToShow)
+            }
+
+            //Box
+            // --- Vis båter-knapp + Dropdown ---
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                contentAlignment = Alignment.TopEnd
+            ) {
+                Column {
+                    Button(
+                        onClick = { menuExpanded = !menuExpanded },
+                        shape = RoundedCornerShape(50),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
+                    ) {
+                        Text("Vis båter", color = Color.White)
+                    }
+                }
+
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                    modifier = Modifier
+                        .width(220.dp)
+                        .background(Color.White, RoundedCornerShape(8.dp))
+                ) {
+                    @Composable
+                    fun FilterRow(
+                        label: String,
+                        checked: Boolean,
+                        onToggle: (Boolean) -> Unit
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(checked = checked, onCheckedChange = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(label)
+                                }
+                            },
+                            onClick = { onToggle(!checked) }
+                        )
+                    }
+
+                    FilterRow("Vis alle båter", showAll) {
+                        showAll = it
+                        if (it) {
+                            showFishing = false; showTowing = false
+                            showSailing = false; showEnforcement = false
+                            showCommercial = false; showMedical = false
+                            showDiving = false
+                        }
+                    }
+
+                    Divider()
+                    FilterRow("Fiskebåter", showFishing) {
+                        showFishing = it; if (it) showAll = false
+                    }
+                    FilterRow("Slepebåter", showTowing) {
+                        showTowing = it; if (it) showAll = false
+                    }
+                    FilterRow("Seilbåter", showSailing) {
+                        showSailing = it; if (it) showAll = false
+                    }
+                    FilterRow("Patrulje/militære", showEnforcement) {
+                        showEnforcement = it; if (it) showAll = false
+                    }
+                    FilterRow("Kommersielle", showCommercial) {
+                        showCommercial = it; if (it) showAll = false
+                    }
+                    FilterRow("Medisinske", showMedical) {
+                        showMedical = it; if (it) showAll = false
+                    }
+                    FilterRow("Dykkebåter", showDiving) {
+                        showDiving = it; if (it) showAll = false
+                    }
                 }
             }
 

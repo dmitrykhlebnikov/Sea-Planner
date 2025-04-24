@@ -52,7 +52,7 @@ import androidx.compose.material3.DropdownMenuItem
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
 
-
+/*
 fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int): BitmapDescriptor {
     val vectorDrawable = ContextCompat.getDrawable(context, vectorResId)!!
     val width = 50
@@ -241,7 +241,7 @@ fun generateRandomWeatherData(option: String): WeatherData {
     return WeatherData(points, arrows)
 }
 
-
+*/
 
 
 

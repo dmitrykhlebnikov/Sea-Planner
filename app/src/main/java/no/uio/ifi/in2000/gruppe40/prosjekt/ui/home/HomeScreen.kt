@@ -41,7 +41,7 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.rememberCameraPositionState
-import no.uio.ifi.in2000.gruppe40.prosjekt.MapView
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.MapView
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -158,7 +158,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel) {
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            MapView(weatherviewModel, boatViewModel)
+            MapView(weatherviewModel)
         }
     }
 }

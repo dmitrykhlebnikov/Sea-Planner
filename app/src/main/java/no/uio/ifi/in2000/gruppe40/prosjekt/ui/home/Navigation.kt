@@ -43,7 +43,7 @@ fun AppNavigator() {
         ) {
             composable("home") { HomeScreen(weatherviewModel) }
             composable("notifications") {NotificationScreen2()}
-            composable("weather") { WeatherScreen() }
+            composable("weather") { WeatherScreen(weatherviewModel) }
         }
     }
 }
