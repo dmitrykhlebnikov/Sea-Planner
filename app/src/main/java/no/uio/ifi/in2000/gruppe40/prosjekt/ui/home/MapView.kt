@@ -35,6 +35,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.google.android.gms.maps.CameraUpdateFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
@@ -72,6 +73,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
     //var markerCount by remember { mutableIntStateOf(1) }
     var isDisposable by remember { mutableStateOf(false) }
 
+    val keyController = LocalSoftwareKeyboardController.current
 
     var mapProperties by remember { mutableStateOf(
         MapProperties(
@@ -134,7 +136,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel()) {
                 //modifier = Modifier.weight(1f),
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
-                onMapClick = { latLng ->
+                onMapClick = {
+                    latLng ->
+                    keyController?.hide()
                     if (markerMode) {
 
                         val newMarker = InteractableMarkers(

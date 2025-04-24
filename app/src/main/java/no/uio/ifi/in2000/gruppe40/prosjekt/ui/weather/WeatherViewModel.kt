@@ -70,7 +70,6 @@ class WeatherViewModel : ViewModel() {
     private val repository = MarkerRepository()
 
     val bruker_markers = repository.markers
-
     fun leggTilMarkoer(markoer: InteractableMarkers) {
         repository.leggTilMarker(markoer)
     }
