@@ -13,10 +13,12 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.tasks.OnSuccessListener
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.GeocodingDataSource.hentLatLngFraSted
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
@@ -29,18 +31,38 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.LocalDate
 
 class WeatherViewModel : ViewModel() {
+    //henter vær
     private val _weatherListe = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val weatherListe: StateFlow<List<WeatherForecast>> = _weatherListe
 
+    //πosisjoner for værskjerm som vil vise vær
     private val _locationNavn = mutableStateOf("Din posisjon")
     val locationNavn: State<String> = _locationNavn
 
+    //Feilmelding
     private val _errorMessage = mutableStateOf<String?>(null)
     val errorMessage: State<String?> = _errorMessage
 
+    //Tillattelse for å vise brukerens posisjon
     private val _locationAccessDenied = mutableStateOf(false)
     val locationAccessDenied: State<Boolean> = _locationAccessDenied
 
+    //for søkefeltet
+    private val _initialZoomPosition = MutableStateFlow<LatLng?>(null)
+    val initialZoomPosition: StateFlow<LatLng?> = _initialZoomPosition
+
+    val bareNorge = LatLngBounds(
+        LatLng(57.0, 4.0),  //grense på sør-vest
+        LatLng(71.5, 31.0) //grense på nord-øst
+    )
+
+    fun settZoomPostion(sted: String, context: Context) {
+        viewModelScope.launch {
+            val result = hentLatLngFraSted(sted, context, bareNorge)
+            _initialZoomPosition.value = result
+        }
+
+    }
 
     /*
     // markers mk1:
@@ -48,7 +70,6 @@ class WeatherViewModel : ViewModel() {
     private val repository = MarkerRepository()
 
     val bruker_markers = repository.markers
-
     fun leggTilMarkoer(markoer: InteractableMarkers) {
         repository.leggTilMarker(markoer)
     }
@@ -58,6 +79,8 @@ class WeatherViewModel : ViewModel() {
     */
     //markers mk2:
     //val the_markers = MarkerRepository.markers
+
+    //henter markører fra MarkerRepository
     val the_markers: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
 
 

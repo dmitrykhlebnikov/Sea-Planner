@@ -1,25 +1,14 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Divider
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -46,14 +35,12 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import androidx.compose.runtime.getValue
-import com.google.android.gms.maps.model.BitmapDescriptor
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.google.android.gms.maps.CameraUpdateFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
-import no.uio.ifi.in2000.gruppe40.prosjekt.ShowBoats
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
 import no.uio.ifi.in2000.gruppe40.prosjekt.isOverlap
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 
@@ -94,9 +81,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
     val divingBoats     by boatViewModel.divingBoats.collectAsState()
 
 
+
+    val initialZoomPosition by viewModel.initialZoomPosition.collectAsState()
+
     //laster opp kart stil
     val mapStyle = loadMapStyle()
     // begrenset kart bare for Norge
+    /*
     val bareNorge = LatLngBounds(
         LatLng(57.0, 4.0),  //grense på sør-vest
         LatLng(71.5, 31.0) //grense på nord-øst
@@ -104,17 +95,21 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
 
 
 
+    )*/
     // knapp for å legge til markører
     var markerMode by remember { mutableStateOf(false) }
     val markers by viewModel.the_markers.collectAsState()
     var valgtMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
+    //var markerCount by remember { mutableIntStateOf(1) }
+    var isDisposable by remember { mutableStateOf(false) }
 
+    val keyController = LocalSoftwareKeyboardController.current
 
     var mapProperties by remember { mutableStateOf(
         MapProperties(
             isMyLocationEnabled = false,
             // begrenser kartet til bare Norge
-            latLngBoundsForCameraTarget = bareNorge,
+            latLngBoundsForCameraTarget = viewModel.bareNorge,
             minZoomPreference = 6f,
             maxZoomPreference = 15f,
             mapStyleOptions = mapStyle
@@ -148,6 +143,15 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
         }
     }
 
+    //når inititalZoomPosition endrer seg, vil kartet flytte seg
+    LaunchedEffect(initialZoomPosition) {
+        initialZoomPosition?.let {
+            cameraPositionState.animate(
+                update = CameraUpdateFactory.newLatLngZoom(it, 12f),
+                durationMs = 1000
+            )
+        }
+    }
 
     var menuExpanded     by remember { mutableStateOf(false) }
     var showAll          by remember { mutableStateOf(false) }
@@ -186,7 +190,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 //modifier = Modifier.weight(1f),
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
-                onMapClick = { latLng ->
+                onMapClick = {
+                    latLng ->
+                    keyController?.hide()
                     if (markerMode) {
 
                         val newMarker = InteractableMarkers(
@@ -217,7 +223,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                         }
                     )
                 }
-
 
 
                 // Draw heatmaps for rain and wave height
