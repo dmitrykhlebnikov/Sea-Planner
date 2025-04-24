@@ -30,10 +30,10 @@ import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.Marker
 import com.google.maps.android.compose.*
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.BoatViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherArrow
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherData
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherPoint
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.WeatherViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherPoint
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import kotlin.math.cos
 import kotlin.math.sin
@@ -64,6 +64,7 @@ fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int):
     vectorDrawable.draw(canvas)
     return BitmapDescriptorFactory.fromBitmap(bitmap)
 }
+
 
 @Composable
 fun MapView(
@@ -144,31 +145,11 @@ fun MapView(
 
     Box(modifier = Modifier.fillMaxSize()) {
         GoogleMap(
-            modifier            = Modifier.fillMaxSize(),
-            properties          = mapProperties,
+            modifier = Modifier.fillMaxSize(),
+            properties = mapProperties,
             cameraPositionState = cameraPositionState
         ) {
-            boatsToShow.forEach { boat ->
-                if (boat.latitude != 0.0 && boat.longitude != 0.0) {
-                    val iconRes = when (boat.shipType?.toInt()) {
-                        30      -> R.drawable.fishboat
-                        31      -> R.drawable.purpleboat
-                        36      -> R.drawable.orangeboat
-                        35, 55  -> R.drawable.greenboat
-                        in 60..66, in 70..99 -> R.drawable.whiteboat
-                        58      -> R.drawable.redboat
-                        3, 34   -> R.drawable.blackboat
-                        else    -> R.drawable.whiteboat
-                    }
-
-                    Marker(
-                        state   = MarkerState(LatLng(boat.latitude, boat.longitude)),
-                        title   = boat.name ?: "Ukjent",
-                        snippet = "Fart: ${boat.speedOverGround ?: "?"} kn",
-                        icon    = bitmapDescriptorFromVector(context, iconRes)
-                    )
-                }
-            }
+            ShowBoats(context = context, boats = boatsToShow)
         }
 
         // --- Vis båter-knapp + Dropdown ---
@@ -181,21 +162,22 @@ fun MapView(
             Column {
                 Button(
                     onClick = { menuExpanded = !menuExpanded },
-                    shape   = RoundedCornerShape(50),
-                    colors  = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
                 ) {
                     Text("Vis båter", color = Color.White)
                 }
             }
+
             DropdownMenu(
-                expanded        = menuExpanded,
-                onDismissRequest= { menuExpanded = false },
-                modifier        = Modifier
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+                modifier = Modifier
                     .width(220.dp)
                     .background(Color.White, RoundedCornerShape(8.dp))
             ) {
                 @Composable
-                fun FilterRow(label: String, checked: Boolean, onToggle: (Boolean)->Unit) {
+                fun FilterRow(label: String, checked: Boolean, onToggle: (Boolean) -> Unit) {
                     DropdownMenuItem(
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -230,6 +212,7 @@ fun MapView(
         }
     }
 }
+
 
 
 

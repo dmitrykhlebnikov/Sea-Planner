@@ -46,222 +46,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 
-/*
-@Composable
-fun HomeScreen() {
-    var expanded by remember { mutableStateOf(false) }
-    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
-    var selectedOption by remember { mutableStateOf("Velg visning av værforhold") }
-    var searchText by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text("Hjemskjerm", style = MaterialTheme.typography.headlineMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        //søkefelt
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = {
-                searchText = it
-                //legg til funksjonalitet for søk
-            },
-            label = { Text("Søk etter sted") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            //dropdown meny
-            Box(
-                modifier = Modifier.weight(1f)
-            ) {
-                Button(onClick = { expanded = true }) {
-                    Text(selectedOption)
-                }
-
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    options.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option) },
-                            onClick = {
-                                selectedOption = option
-                                expanded = false
-                                //legg til funksjonalitet ved valg
-                            }
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Box(modifier = Modifier.fillMaxSize()) {
-            MapView(selectedOption)
-        }
-    }
-}*/
-
-/*
-@Composable
-fun HomeScreen() {
-    val viewModel: WeatherViewModel = viewModel() // Get ViewModel here
-    var expanded by remember { mutableStateOf(false) }
-    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
-    //val selectedOption by viewModel.selectedOption
-    val selectedOption = viewModel.selectedOption
-    var searchText by remember { mutableStateOf("") }
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text("Hjemskjerm", style = MaterialTheme.typography.headlineMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Search field
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            label = { Text("Søk etter sted") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Dropdown menu
-            Box(modifier = Modifier.weight(1f)) {
-                Button(onClick = { expanded = true }) {
-                    Text(selectedOption)
-                }
-
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    options.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option) },
-                            onClick = {
-                                viewModel.updateSelectedOption(option)
-                                expanded = false
-                            }
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Box(modifier = Modifier.fillMaxSize()) {
-            MapView(selectedOption)
-        }
-    }
-}*/
-
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(weatherviewModel: WeatherViewModel) {
     var expanded by remember { mutableStateOf(false) }
     val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = weatherviewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
-
     val boatViewModel: BoatViewModel = viewModel() // henter BoatViewModel
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Text("Hjemskjerm", style = MaterialTheme.typography.headlineMedium)
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Search field
-        OutlinedTextField(
-            value = searchText,
-            onValueChange = { searchText = it },
-            label = { Text("Søk etter sted") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // Dropdown menu
-            Box(modifier = Modifier.weight(1f)) {
-                Button(onClick = { expanded = true }) {
-                    Text(selectedOption)
-                }
-
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    options.forEach { option ->
-                        DropdownMenuItem(
-                            text = { Text(option) },
-                            onClick = {
-                                weatherviewModel.updateSelectedOption(option)
-                                expanded = false
-                            }
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        //Kartet med både vær og båter
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .border(2.dp, Color.Black)
-        ) {
-            MapView(
-                weatherViewModel = weatherviewModel,
-                boatViewModel = boatViewModel
-            )
-        }
-    }
-}*/
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun HomeScreen(viewModel: WeatherViewModel) {
-    var expanded by remember { mutableStateOf(false) }
-    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
-    val selectedOption = viewModel.selectedOption
-    var searchText by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -274,20 +71,19 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "BåtGreier",
+                text = "SEA PLANNER",
                 style = MaterialTheme.typography.headlineMedium
             )
 
             Spacer(modifier = Modifier.width(8.dp))
 
             Image(
-                painter = painterResource(id = R.drawable.sailing_boat), // your app icon
+                painter = painterResource(id = R.drawable.sailing_boat),
                 contentDescription = "Boat icon",
                 modifier = Modifier.size(32.dp)
             )
         }
 
-        // 🔍 Styled Search Field
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -309,7 +105,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             )
         }
 
-        // 📋 Dropdown menu
+        //Dropdown menu
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -347,7 +143,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
                             ) else it.toString()
                         }) },
                         onClick = {
-                            viewModel.updateSelectedOption(option)
+                            weatherviewModel.updateSelectedOption(option)
                             expanded = false
                         }
                     )
@@ -355,7 +151,6 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             }
         }
 
-        // 🗺 Map view in card
         Card(
             modifier = Modifier
                 .fillMaxSize()
@@ -363,7 +158,7 @@ fun HomeScreen(viewModel: WeatherViewModel) {
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            MapView(viewModel)
+            MapView(weatherviewModel, boatViewModel)
         }
     }
 }
