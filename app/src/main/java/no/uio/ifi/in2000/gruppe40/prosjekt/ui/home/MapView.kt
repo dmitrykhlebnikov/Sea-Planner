@@ -264,33 +264,33 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     }
                 }
 
-                alertPolygons.forEach { alertPolygon ->
-                    val fillColor =
-                        parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
-                    Polygon(
-                        points = alertPolygon.coordinates,
-                        fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
-                        strokeColor = fillColor,
-                        strokeWidth = 3f,
-                        clickable = true,
-                        onClick = {
-                            val overlapping = alertPolygons.filter { other ->
-                                other.feature != alertPolygon.feature &&
-                                        isOverlap(alertPolygon.coordinates, other.coordinates)
-                            }.map { it.feature }
+                    alertPolygons.forEach { alertPolygon ->
+                        val fillColor =
+                            parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
+                        Polygon(
+                            points = alertPolygon.coordinates,
+                            fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
+                            strokeColor = fillColor,
+                            strokeWidth = 3f,
+                            clickable = !markerMode,
+                            onClick = {
+                                val overlapping = alertPolygons.filter { other ->
+                                    other.feature != alertPolygon.feature &&
+                                            isOverlap(alertPolygon.coordinates, other.coordinates)
+                                }.map { it.feature }
 
-                            if (overlapping.isNotEmpty()) {
-                                viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
-                                selectedAlert = null
-                                showOverlappingAlertsDialog = true
-                            } else {
-                                viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
-                                selectedAlert = alertPolygon.feature
-                                showOverlappingAlertsDialog = false
+                                if (overlapping.isNotEmpty()) {
+                                    viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
+                                    selectedAlert = null
+                                    showOverlappingAlertsDialog = true
+                                } else {
+                                    viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
+                                    selectedAlert = alertPolygon.feature
+                                    showOverlappingAlertsDialog = false
+                                }
                             }
-                        }
-                    )
-                }
+                        )
+                    }
                 if (showOverlappingAlertsDialog && selectedAlerts.size > 1) {
                     OverlappingAlertList(
                         alerts = selectedAlerts,
@@ -581,7 +581,6 @@ fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
 
     return Pair(mapProperties, cameraPositionState)
 }
-
 
 
 
