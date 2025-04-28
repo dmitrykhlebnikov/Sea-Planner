@@ -76,14 +76,22 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 
     val alternatives = buildList {
         if (!locationAccessDenied) add("Din posisjon")
+        add("Oslo")
         add("Bergen")
+        add("Stavanger")
+        add("Trondheim")
+        add("Kristiansand")
         addAll(markers.map { it.name })
     }
 
 
     LaunchedEffect(valgtGreie) {
         when (valgtGreie) {
+            "Oslo" -> viewModel.hentWeatherForLocation(59.9133, 10.7389, "Oslo")
             "Bergen" -> viewModel.hentWeatherForLocation(60.39299, 5.32415, "Bergen")
+            "Stavanger" -> viewModel.hentWeatherForLocation(58.9700, 5.7314, "Stavanger")
+            "Trondheim" -> viewModel.hentWeatherForLocation(63.4297, 10.3933, "Trondheim")
+            "Kristiansand" -> viewModel.hentWeatherForLocation(58.1472, 7.9972, "Kristiansand")
             "Din posisjon" -> viewModel.hentWeatherForBruker(context)
             else -> {
                 val valgt = markers.find { it.name == valgtGreie }

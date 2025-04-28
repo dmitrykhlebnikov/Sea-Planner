@@ -20,6 +20,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -48,6 +49,7 @@ import kotlin.random.Random
 import androidx.compose.runtime.getValue
 
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
@@ -110,8 +112,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
     )
 
 
-
     )*/
+    //bruker på karet:
+    val userLoc = remember {LocationServices.getFusedLocationProviderClient(context)}
+
     // knapp for å legge til markører
     var markerMode by remember { mutableStateOf(false) }
     val markers by viewModel.the_markers.collectAsState()
@@ -206,6 +210,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 //modifier = Modifier.weight(1f),
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
+                //fjerner Google Maps sin innebygd knapp for å finne bruker
+                uiSettings = MapUiSettings(
+                    myLocationButtonEnabled = false
+                ),
                 onMapClick = {
                     latLng ->
                     keyController?.hide()
@@ -318,18 +326,38 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
             // --- Vis båter-knapp + Dropdown ---
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
+                    .fillMaxWidth(),
+                    //.padding(16.dp),
                 contentAlignment = Alignment.TopEnd
             ) {
                 Column {
+                    //knapp som viser hvor bruker er
+                    finnBruker(
+                        onClick = {
+                            userLoc.lastLocation.addOnSuccessListener { position ->
+                                if(position != null) {
+                                    val userLatLng = LatLng(position.latitude, position.longitude)
+                                    cameraPositionState.move(
+                                        CameraUpdateFactory.newLatLng(userLatLng))
+                                }
+                            }
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
                     Button(
                         onClick = { menuExpanded = !menuExpanded },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
                     ) {
-                        Text("Vis båter", color = Color.White)
+                        //Text("Vis båter", color = Color.White)
+
+                        Image(
+                            painter = painterResource(R.drawable.sailing_boat),
+                            contentDescription = "Vis båter",
+                            modifier = Modifier.size(50.dp)
+                        )
                     }
+
                 }
 
                 DropdownMenu(
@@ -390,8 +418,15 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                         showDiving = it; if (it) showAll = false
                     }
                 }
-            }
 
+            }
+            Box(modifier = Modifier
+                .fillMaxWidth(),
+                //.padding(16.dp),
+                contentAlignment = Alignment.TopStart) {
+
+            Column {
+                //aktiveringsknapp for markør
             ToggleButtonForMarker(
                 erAktiv = markerMode,
                 onToggle = {
@@ -399,10 +434,48 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     valgtMarker = null
                 },
                 modifier = Modifier
-                    .padding(5.dp)
-                    .align(Alignment.TopStart)
+                    //.padding(5.dp)
+                    //.align(Alignment.TopStart)
             )
+                Spacer(modifier = Modifier.height(5.dp))
+                //knapp for å fjerne alle markører
+                if (markers.isEmpty()) {
+                    Button(
+                        onClick = {
 
+                        },
+                        modifier = Modifier
+                            //.align(Alignment.TopStart)
+                            //.padding(top = 70.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.bin),
+                            contentDescription = "Kan ikke fjerne noen markers",
+                            modifier = Modifier.size(50.dp)
+                        )
+                    }
+                }
+                else {
+                    Button(
+                        onClick = {
+                            //markerListe.clear()
+                            viewModel.fjernAlleMarkorer()
+                        },
+                        modifier = Modifier
+                            //.padding(top = 70.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(R.drawable.bin2),
+                            contentDescription = "Fjerner alle markers",
+                            modifier = Modifier.size(50.dp)
+                        )
+                    }
+                }
+                }
+                }
+
+
+            //markører
             valgtMarker?.let {
                 thisMarker ->
                 if (!markerMode) {
@@ -452,38 +525,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     }
                 }
             }
-            if (markers.isEmpty()) {
-            Button(
-                onClick = {
 
-                },
-                modifier = Modifier
-                    //.align(Alignment.TopStart)
-                    .padding(top = 70.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.bin),
-                    contentDescription = "Kan ikke fjerne noen markers",
-                    modifier = Modifier.size(50.dp)
-                )
-            }
-            }
-            else {
-                Button(
-                    onClick = {
-                        //markerListe.clear()
-                        viewModel.fjernAlleMarkorer()
-                    },
-                    modifier = Modifier
-                        .padding(top = 70.dp)
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.bin2),
-                        contentDescription = "Fjerner alle markers",
-                        modifier = Modifier.size(50.dp)
-                    )
-                }
-            }
         }
         }
     }
@@ -581,8 +623,22 @@ fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
 
     return Pair(mapProperties, cameraPositionState)
 }
+@Composable
+fun finnBruker(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Button(
+        onClick = onClick
+    ) {
+        Image(
+            painter = painterResource(R.drawable.location),
+            contentDescription = "Finner bruker på kartet",
+            modifier.size(50.dp)
+        )
+    }
 
-
+}
 
 
 
