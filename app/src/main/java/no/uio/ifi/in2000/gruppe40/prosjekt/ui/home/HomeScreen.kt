@@ -261,7 +261,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "BåtGreier",
+                text = "SEA PLANNER",
                 style = MaterialTheme.typography.headlineMedium
             )
 

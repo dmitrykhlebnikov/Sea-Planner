@@ -49,6 +49,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.text.font.FontWeight
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.bitmapDescriptorFromVector
@@ -72,14 +73,22 @@ fun ShowBoats(
                 else    -> R.drawable.whiteboat
             }
 
-            Marker(
+            MarkerInfoWindowContent(
                 state    = MarkerState(position = LatLng(boat.latitude, boat.longitude)),
-                title    = boat.name ?: "Ukjent",
-                snippet  = "Fart: ${boat.speedOverGround ?: "?"} kn",
                 icon     = bitmapDescriptorFromVector(context, iconRes),
                 rotation = boat.courseOverGround?.toFloat() ?: 0f,
                 anchor   = Offset(0.5f, 0.5f)
-            )
+            ) {
+                Column(modifier = Modifier.padding(8.dp)) {
+                    Text(text = boat.name ?: "Ukjent", fontWeight = FontWeight.Bold)
+                    Text("Fart: ${boat.speedOverGround ?: "?"} kn")
+                    Text("Kurs: ${boat.courseOverGround ?: "?"}°")
+                    Text("MMSI: ${boat.mmsi ?: "?"}")
+                    Text("Sist posisjon: ${boat.latitude.format(5)} / ${boat.longitude.format(5)}")
+                }
+            }
         }
     }
 }
+
+fun Double.format(digits: Int) = "%.${digits}f".format(this)
