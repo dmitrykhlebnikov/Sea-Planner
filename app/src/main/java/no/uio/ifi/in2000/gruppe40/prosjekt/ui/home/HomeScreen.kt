@@ -255,26 +255,27 @@ fun HomeScreen(weatherviewModel: WeatherViewModel) {
             .fillMaxSize()
             .padding(16.dp)
             .background(MaterialTheme.colorScheme.background),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        Alignment.CenterHorizontally
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "SEA PLANNER",
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineMedium,
             )
 
             Spacer(modifier = Modifier.width(8.dp))
 
             Image(
-                painter = painterResource(id = R.drawable.sailing_boat), // your app icon
+                painter = painterResource(id = R.drawable.fishing), // your app icon
                 contentDescription = "Boat icon",
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(50.dp)
             )
         }
 
-        // 🔍 Styled Search Field
+        // Styled Search Field
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -301,7 +302,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel) {
             )
         }
 
-        // 📋 Dropdown menu
+        // Dropdown menu
         Box(modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -347,7 +348,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel) {
             }
         }
 
-        // 🗺 Map view in card
+        // Map view in card
         Card(
             modifier = Modifier
                 .fillMaxSize()
