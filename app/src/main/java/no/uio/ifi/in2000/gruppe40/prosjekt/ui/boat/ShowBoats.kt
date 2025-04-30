@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
@@ -11,6 +11,7 @@ import com.google.maps.android.compose.*
 import com.google.maps.android.compose.MarkerState
 import android.content.Context
 import androidx.compose.ui.text.font.FontWeight
+import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.bitmapDescriptorFromVector
 

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

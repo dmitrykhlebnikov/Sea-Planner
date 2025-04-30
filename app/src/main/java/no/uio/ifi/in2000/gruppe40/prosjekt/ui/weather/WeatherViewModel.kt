@@ -27,161 +27,139 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.LocalDate
 
 class WeatherViewModel : ViewModel() {
-    //henter vær
-    private val _weatherListe = MutableStateFlow<List<WeatherForecast>>(emptyList())
-    val weatherListe: StateFlow<List<WeatherForecast>> = _weatherListe
+    //Fetches weather
+    private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
+    val weatherList: StateFlow<List<WeatherForecast>> = _weatherList
 
-    //πosisjoner for værskjerm som vil vise vær
-    private val _locationNavn = mutableStateOf("Din posisjon")
-    val locationNavn: State<String> = _locationNavn
+    //positions that will be shown weather; Dropdownmenu
+    private val _locationName = mutableStateOf("Din posisjon")
+    val locationName: State<String> = _locationName
 
-    //Feilmelding
+    //Error-message
     private val _errorMessage = mutableStateOf<String?>(null)
     val errorMessage: State<String?> = _errorMessage
 
-    //Tillattelse for å vise brukerens posisjon
+    //Permission to show the user's position
     private val _locationAccessDenied = mutableStateOf(false)
     val locationAccessDenied: State<Boolean> = _locationAccessDenied
 
-    //for søkefeltet
+    //For the search bar
     private val _initialZoomPosition = MutableStateFlow<LatLng?>(null)
     val initialZoomPosition: StateFlow<LatLng?> = _initialZoomPosition
 
-    val bareNorge = LatLngBounds(
-        LatLng(57.0, 4.0),  //grense på sør-vest
-        LatLng(71.5, 31.0) //grense på nord-øst
+    //limits the map to show only Norway
+    val justNorway = LatLngBounds(
+        LatLng(57.0, 4.0),  //Limit the South-West
+        LatLng(71.5, 31.0) //Limit the North-East
     )
 
-    fun settZoomPostion(sted: String, context: Context) {
+    fun settZoomPosition(place: String, context: Context) {
         viewModelScope.launch {
-            val result = fetchLatLngFromPlace(sted, context, bareNorge)
+            val result = fetchLatLngFromPlace(place, context, justNorway)
             _initialZoomPosition.value = result
         }
 
     }
 
-    /*
-    // markers mk1:
-
-    private val repository = MarkerRepository()
-
-    val bruker_markers = repository.markers
-    fun leggTilMarkoer(markoer: InteractableMarkers) {
-        repository.leggTilMarker(markoer)
-    }
-    fun oppdaterMarkoerer(nyListe: List<InteractableMarkers>) {
-        repository.settMarker(nyListe)
-    }
-    */
-    //markers mk2:
-    //val the_markers = MarkerRepository.markers
-
-    //henter markører fra MarkerRepository
+    //Markers:
+    //Fetches markers from MarkerRepository
     val the_markers: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
 
 
-
-    fun leggTilMarkor(mark: InteractableMarkers) {
+    fun addMarker(mark: InteractableMarkers) {
         MarkerRepository.addMarker(mark)
-
     }
 
-    fun fjernEtMarkor(mark: InteractableMarkers) {
+    fun removeMarker(mark: InteractableMarkers) {
         MarkerRepository.removeMarker(mark)
     }
 
-    fun fjernAlleMarkorer() {
+    fun removeAllMarkers() {
         MarkerRepository.removeAllMarkers()
     }
 
-/*
-    init {
-        locationHelper = LocationHelper()
-    }*/
-
-    fun hentWeatherForBruker(context: Context) {
-        hentBrukerLocation(context) { latitude, longitude ->
-            hentWeatherFraBruker(latitude, longitude)
+    fun fetchWeatherForUser(context: Context) {
+        fetchUserLocation(context) { latitude, longitude ->
+            fetchWeatherFromUser(latitude, longitude)
         }
     }
 
-    /*
-    fun loadDummyData() {
-        val dummyForecast = WeatherForecast(dato = "2025-04-10", temperatur = 15.0)
-        _weatherListe.value = listOf(dummyForecast)
-    }*/
 
-    //henter vær fra brukerens location
-    private fun hentWeatherFraBruker(latitude: Double, longitude: Double) {
+    //Fetches weather from the user's position
+    private fun fetchWeatherFromUser(latitude: Double, longitude: Double) {
         viewModelScope.launch {
-            _locationNavn.value = "User location"
+            _locationName.value = "User location"
             try {
                 val response = WeatherInstanceRF.api.getForecast(
                     lat = latitude,
                     lon =longitude
                 )
-                //_weatherListe.value = response.properties.timeseries
-                    //.filter { it.time.contains("12:00") }
 
                 val now = LocalDate.now()
-                val innenToDager = now.plusDays(2)
-                val toDagerForecast = response.properties.timeseries.filter {
+                val withinTwoDays = now.plusDays(2)
+                val twoDayForecast = response.properties.timeseries.filter {
                     val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                    forecastData in now..innenToDager
+                    forecastData in now..withinTwoDays
                 }
-                    _weatherListe.value = toDagerForecast.map {
+                    _weatherList.value = twoDayForecast.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
-                    //Log.e("WeatherVM", "Tid: ${it.time}, Temperatur: $temperatur")
-                        //Log.e("Location", "Location er satt: ${latitude}, ${longitude}")
+                        val windSpeed = it.data.instant.details.wind_speed
+                        val windDirection = it.data.instant.details.wind_from_direction
+
                     WeatherForecast(
                         date = it.time,
                         temperature = temperature,
-                        symbolCode = symbolCode
+                        symbolCode = symbolCode,
+                        windSpeed = windSpeed,
+                        windDirection = windDirection
                     )
                 }
             }
             catch (e: Exception) {
-                Log.e("WeatherVM", "Feil ved å hente data: ${e.localizedMessage}")
+                Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
             }
         }
     }
 
-    //henter vær fra et spesifikt sted dersom bruker location ikke er tillatt
-    fun hentWeatherForLocation(latitude: Double, longitude: Double, stedNavn: String = "Ukjent") {
+    //fetches weather from a specific place; also used if user disabled tracking their location
+    fun fetchWeatherByLocation(latitude: Double, longitude: Double, placeName: String = "Unknown") {
         viewModelScope.launch {
-            _locationNavn.value = stedNavn
+            _locationName.value = placeName
             _errorMessage.value = null
             try {
                 val response = WeatherInstanceRF.api.getForecast(
                     lat = latitude,
                     lon =longitude
                 )
-                //_weatherListe.value = response.properties.timeseries
                     val now = LocalDate.now()
-                    val innenToDager = now.plusDays(2)
-                    val toDagerForecast = response.properties.timeseries.filter {
+                    val withinTwoDays = now.plusDays(2)
+                    val twoDayForecast = response.properties.timeseries.filter {
                         val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                        forecastData in now..innenToDager
+                        forecastData in now..withinTwoDays
                     }
-                    _weatherListe.value = toDagerForecast.map {
+                    _weatherList.value = twoDayForecast.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
+                        val windSpeed = it.data.instant.details.wind_speed
+                        val windDirection = it.data.instant.details.wind_from_direction
                         WeatherForecast(
                             date = it.time,
                             temperature = temperature,
-                            symbolCode = symbolCode
+                            symbolCode = symbolCode,
+                            windSpeed = windSpeed,
+                            windDirection = windDirection
                         )
                     }
             }
             catch (e: Exception) {
-                Log.e("WeatherVM", "Feil ved å hente data: ${e.localizedMessage}")
+                Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
 
             }
         }
     }
 
-    private fun hentBrukerLocation(context: Context, onLocationReady: (Double, Double) -> Unit) {
+    private fun fetchUserLocation(context: Context, onLocationReady: (Double, Double) -> Unit) {
         val fusedClient = LocationServices.getFusedLocationProviderClient(context)
         try {
             fusedClient.lastLocation
@@ -189,16 +167,16 @@ class WeatherViewModel : ViewModel() {
                     if(location != null) {
                         onLocationReady(location.latitude, location.longitude)
                     } else {
-                        Log.e("WeatherVM", "Ingen locations er tilgjengelig...")
+                        Log.e("WeatherVM", "No locations are available...")
                     }
                 }
                 .addOnFailureListener {
                     _errorMessage.value = "Fikk ikke tilgang til posisjon... Vennligst tillatt tilgang til bruker location for å vise vær for din posisjon"
-                    Log.e("WeatherVM", "Feil ved å hente location ${it.message}")
+                    Log.e("WeatherVM", "Exception at fetching location ${it.message}")
                     _locationAccessDenied.value = true
                 }
         } catch (e: SecurityException) {
-            Log.e("WeatherVM", "Mangler tillattelse ${e.message}")
+            Log.e("WeatherVM", "Missing permission: ${e.message}")
         }
     }
 
@@ -263,12 +241,12 @@ class WeatherViewModel : ViewModel() {
                         AlertPolygon(feature, coords)
                     } else null
                 } catch (e: Exception) {
-                    Log.e("WeatherViewModel", "Feil ved parsing av polygon: ${e.message}")
+                    Log.e("WeatherVM", "Feil ved parsing av polygon: ${e.message}")
                     null
                 }
             }
         } catch (e: Exception) {
-            Log.e("WeatherViewModel", "Feil ved henting av farevarsler: ${e.message}")
+            Log.e("WeatherVM", "Feil ved henting av farevarsler: ${e.message}")
         }
     }
 

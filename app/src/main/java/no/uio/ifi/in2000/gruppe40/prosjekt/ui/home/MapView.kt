@@ -51,11 +51,11 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import no.uio.ifi.in2000.gruppe40.prosjekt.OverlappingAlertList
-import no.uio.ifi.in2000.gruppe40.prosjekt.ShowBoats
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
-import no.uio.ifi.in2000.gruppe40.prosjekt.isOverlap
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.findOverlappingAlerts
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.isOverlap
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
@@ -86,7 +86,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
     val boatViewModel: BoatViewModel = viewModel()
 
 
-    // for båter:
+    // Boats:
     val allBoats        by boatViewModel.allBoats.collectAsState()
     val fishingBoats    by boatViewModel.fishingBoats.collectAsState()
     val towingBoats     by boatViewModel.towingBoats.collectAsState()
@@ -100,34 +100,24 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
 
     val initialZoomPosition by viewModel.initialZoomPosition.collectAsState()
 
-    //laster opp kart stil
+    //load the MapStyle
     val mapStyle = loadMapStyle()
-    // begrenset kart bare for Norge
-    /*
-    val bareNorge = LatLngBounds(
-        LatLng(57.0, 4.0),  //grense på sør-vest
-        LatLng(71.5, 31.0) //grense på nord-øst
-    )
 
-
-    )*/
-    //bruker på karet:
+    //User on the map:
     val userLoc = remember {LocationServices.getFusedLocationProviderClient(context)}
 
-    // knapp for å legge til markører
+    // Toggle-Button for the markers
     var markerMode by remember { mutableStateOf(false) }
     val markers by viewModel.the_markers.collectAsState()
-    var valgtMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
-    //var markerCount by remember { mutableIntStateOf(1) }
-    var isDisposable by remember { mutableStateOf(false) }
+    var selectedMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
 
     val keyController = LocalSoftwareKeyboardController.current
 
     var mapProperties by remember { mutableStateOf(
         MapProperties(
             isMyLocationEnabled = false,
-            // begrenser kartet til bare Norge
-            latLngBoundsForCameraTarget = viewModel.bareNorge,
+            // limits the map to show only Norway
+            latLngBoundsForCameraTarget = viewModel.justNorway,
             minZoomPreference = 6f,
             maxZoomPreference = 15f,
             mapStyleOptions = mapStyle
@@ -161,7 +151,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
         }
     }
 
-    //når inititalZoomPosition endrer seg, vil kartet flytte seg
+    //Searchbar result will move the map to the desired area
     LaunchedEffect(initialZoomPosition) {
         initialZoomPosition?.let {
             cameraPositionState.animate(
@@ -205,10 +195,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
         Box {
 
             GoogleMap(
-                //modifier = Modifier.weight(1f),
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
-                //fjerner Google Maps sin innebygd knapp for å finne bruker
+                //removes the default Google Maps button to recenter the map to the user
                 uiSettings = MapUiSettings(
                     myLocationButtonEnabled = false
                 ),
@@ -222,9 +211,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                             position = latLng,
                             name = "Marker_${markers.size + 1}"
                         )
-                        //markerListe.add(newMarker)
-                        //viewModel.leggTilMarkoer(newMarker)
-                        viewModel.leggTilMarkor(newMarker)
+                        viewModel.addMarker(newMarker)
 
                     }
                 }
@@ -235,8 +222,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                         state = MarkerState(position = marker.position),
                         onClick = {
                             if (!markerMode) {
-                                valgtMarker = marker
-                                viewModel.hentWeatherForLocation(
+                                selectedMarker = marker
+                                viewModel.fetchWeatherByLocation(
                                     marker.position.latitude,
                                     marker.position.longitude
                                 )
@@ -329,8 +316,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
             ) {
 
                 Column {
-                    //knapp som viser hvor bruker er
-                    finnBruker(
+                    //Button that recenters the map to the user
+                    findUser(
                         onClick = {
                             userLoc.lastLocation.addOnSuccessListener { position ->
                                 if(position != null) {
@@ -347,11 +334,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
                     ) {
-                        //Text("Vis båter", color = Color.White)
 
                         Image(
                             painter = painterResource(R.drawable.sailing_boat),
-                            contentDescription = "Vis båter",
+                            contentDescription = "Show boat",
                             modifier = Modifier.size(50.dp)
                         )
                     }
@@ -427,34 +413,30 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
 
             }
 
-            // The buttons for Markers and Deleting them
+            // The buttons for Markers and removing them
             Box(modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 130.dp),
                 contentAlignment = Alignment.TopStart) {
 
             Column {
-                //aktiveringsknapp for markør
+                //Toggle markers
             ToggleButtonForMarker(
-                erAktiv = markerMode,
+                isActive = markerMode,
                 onToggle = {
                     markerMode = !markerMode
-                    valgtMarker = null
+                    selectedMarker = null
                 },
                 modifier = Modifier
-                    //.padding(5.dp)
-                    //.align(Alignment.TopStart)
             )
                 Spacer(modifier = Modifier.height(5.dp))
-                //knapp for å fjerne alle markører
+                //Button to remove all Markers
                 if (markers.isEmpty()) {
                     Button(
                         onClick = {
 
                         },
                         modifier = Modifier
-                            //.align(Alignment.TopStart)
-                            //.padding(top = 70.dp)
                     ) {
                         Image(
                             painter = painterResource(R.drawable.bin),
@@ -466,11 +448,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 else {
                     Button(
                         onClick = {
-                            //markerListe.clear()
-                            viewModel.fjernAlleMarkorer()
+                            viewModel.removeAllMarkers()
                         },
                         modifier = Modifier
-                            //.padding(top = 70.dp)
                     ) {
                         Image(
                             painter = painterResource(R.drawable.bin2),
@@ -483,11 +463,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 }
 
 
-            //markører
-            valgtMarker?.let {
+            //selecting an existing marker; grants user option to inspect a marker,
+            // renaming it, or deleting it
+            selectedMarker?.let {
                 thisMarker ->
                 if (!markerMode) {
-                    var nyttNavn by remember { mutableStateOf(thisMarker.name) }
+                    var newName by remember { mutableStateOf(thisMarker.name) }
                     Card (
                         modifier = Modifier
                             .align(Alignment.Center)
@@ -501,22 +482,21 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("Rediger navn?")
                             OutlinedTextField(
-                                value = nyttNavn,
-                                onValueChange = {nyttNavn = it},
+                                value = newName,
+                                onValueChange = {newName = it},
                                 label = {Text("Navn")}
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Row {
                                 Button(onClick = {
-                                    thisMarker.name = nyttNavn
-                                    valgtMarker = null
+                                    thisMarker.name = newName
+                                    selectedMarker = null
                                 }) {
                                     Text("Lagre")
                                 }
                                 Button(onClick = {
-                                    //markerListe.remove(thisMarker)
-                                    viewModel.fjernEtMarkor(thisMarker)
-                                    valgtMarker = null
+                                    viewModel.removeMarker(thisMarker)
+                                    selectedMarker = null
                                 }) {
                                     Image(
                                         painter = painterResource(R.drawable.bin2),
@@ -525,7 +505,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                                     )
                                 }
                             }
-                            Button(onClick = {valgtMarker = null}) {
+                            Button(onClick = {selectedMarker = null}) {
                                 Text("Lukk")
                             }
 
@@ -565,15 +545,15 @@ fun generateRandomWeatherData(option: String): WeatherData {
     return WeatherData(points, arrows)
 }
 
-// knapp toggle on/off funksjoner
+// toggle on/off function for the markers
 @Composable
 fun ToggleButtonForMarker(
     modifier: Modifier,
     onToggle: (Boolean) -> Unit,
-    erAktiv: Boolean
+    isActive: Boolean
 ) {
     var isAddMarkerMode by remember { mutableStateOf(false) }
-    var valgtMarker by remember { mutableStateOf(false) }
+    var selectedMarker by remember { mutableStateOf(false) }
 
 
     Button(
@@ -586,14 +566,14 @@ fun ToggleButtonForMarker(
         if (isAddMarkerMode) {
             Image(
                 painter = painterResource(id = R.drawable.mapmarker),
-                contentDescription = "Legge til marker",
+                contentDescription = "Can add a marker",
                 modifier = Modifier
                     .size(50.dp)
             )
         } else {
             Image(
                 painter = painterResource(id = R.drawable.mapmarkerred),
-                contentDescription = "Legge IKKE til marker",
+                contentDescription = "Can NOT add a marker",
                 modifier = Modifier
                     .size(50.dp)
             )
@@ -632,7 +612,7 @@ fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
     return Pair(mapProperties, cameraPositionState)
 }
 @Composable
-fun finnBruker(
+fun findUser(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

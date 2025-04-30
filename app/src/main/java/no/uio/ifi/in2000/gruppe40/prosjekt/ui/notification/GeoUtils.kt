@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 
 import com.google.android.gms.maps.model.LatLng
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon

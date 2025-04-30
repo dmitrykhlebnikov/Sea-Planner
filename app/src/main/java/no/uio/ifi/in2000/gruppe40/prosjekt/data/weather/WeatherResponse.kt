@@ -31,5 +31,7 @@ data class Summary(
     val symbol_code: String
 )
 data class WeatherDetails(
-    val air_temperature: Double
+    val air_temperature: Double,
+    val wind_speed: Double,
+    val wind_from_direction: Double
 )
