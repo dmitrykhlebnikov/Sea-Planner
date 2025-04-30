@@ -170,66 +170,106 @@ fun WeatherCard(
     windSpeed: Double,
     windDirection: Double) {
     val iconRes = when (symbolCode) {
+        //based on weather icons from Yr
+        //https://hjelp.yr.no/hc/en-us/articles/203786121-Weather-symbols-on-Yr
+
         //clear-sky
-        "clearsky_day" -> R.drawable.sun
-        "clearsky_night" -> R.drawable.justnight
+        "clearsky_day" -> R.drawable._01d
+        "clearsky_night" -> R.drawable._01n
 
         //fair
-        "fair_day" -> R.drawable.sun
-        "fair_night" -> R.drawable.cloud_night
+        "fair_day" -> R.drawable._02d
+        "fair_night" -> R.drawable._02n
 
         //partlycloudy
-        "partlycloudy_day" -> R.drawable.day_partial_cloud
-        "partlycloudy_night" -> R.drawable.cloud_night
+        "partlycloudy_day" -> R.drawable._03d
+        "partlycloudy_night" -> R.drawable._03n
 
         //fog
-        "fog" -> R.drawable.fog
+        "fog" -> R.drawable._15
 
         //cloudy
-        "cloudy" -> R.drawable.cloudy_1_
+        "cloudy" -> R.drawable._04
 
         //rain
-        "lightrain" -> R.drawable.heavy_rain
-        "rain" -> R.drawable.heavy_rain
-        "heavyrain" -> R.drawable.heavy_rain
+        "lightrain" -> R.drawable._46
+        "rain" -> R.drawable._09
+        "heavyrain" -> R.drawable._10
 
         //sleet
-        "lightsleet" -> R.drawable.sleet
-        "sleet" -> R.drawable.sleet
-        "heavtsleet" -> R.drawable.sleet
+        "lightsleet" -> R.drawable._47
+        "sleet" -> R.drawable._12
+        "heavtsleet" -> R.drawable._48
 
         //snow
-        "lightsnow" -> R.drawable.snow
-        "snow" -> R.drawable.snow
-        "heavysnow" -> R.drawable.snow
+        "lightsnow" -> R.drawable._49
+        "snow" -> R.drawable._13
+        "heavysnow" -> R.drawable._50
 
         //rain-shower
-        "lightrainshowers_day" -> R.drawable.heavy_rain
-        "lightrainshowers_night" -> R.drawable.heavy_rain
-        "rainshowers_day" -> R.drawable.heavy_rain
-        "rainshowers_night" -> R.drawable.heavy_rain
-        "heavyrainshowers_day" -> R.drawable.heavy_rain
-        "heavyrainshowers_night" -> R.drawable.heavy_rain
+        "lightrainshowers_day" -> R.drawable._40d
+        "lightrainshowers_night" -> R.drawable._40n
+        "rainshowers_day" -> R.drawable._05d
+        "rainshowers_night" -> R.drawable._05n
+        "heavyrainshowers_day" -> R.drawable._41d
+        "heavyrainshowers_night" -> R.drawable._41n
 
         //sleet-shower
-        "lightsleetshowers_day" -> R.drawable.sleet
-        "lightsleetshowers_night" -> R.drawable.sleet
-        "sleetshowers_day" -> R.drawable.sleet
-        "sleetshowers_night" -> R.drawable.sleet
-        "heavysleetshowers_day" -> R.drawable.sleet
-        "heavysleetshowers_night" -> R.drawable.sleet
+        "lightsleetshowers_day" -> R.drawable._42d
+        "lightsleetshowers_night" -> R.drawable._42n
+        "sleetshowers_day" -> R.drawable._07d
+        "sleetshowers_night" -> R.drawable._07n
+        "heavysleetshowers_day" -> R.drawable._43d
+        "heavysleetshowers_night" -> R.drawable._43n
 
         //snow-shower
-        "lightsnowshowers_day" -> R.drawable.snow
-        "lightsnowshowers_night" -> R.drawable.snow
-        "snowshowers_day" -> R.drawable.snow
-        "snowshowers_night" -> R.drawable.snow
-        "heavysnowshowers_day" -> R.drawable.snow
-        "heavysnowshowers_night" -> R.drawable.snow
+        "lightsnowshowers_day" -> R.drawable._44d
+        "lightsnowshowers_night" -> R.drawable._44n
+        "snowshowers_day" -> R.drawable._08d
+        "snowshowers_night" -> R.drawable._08n
+        "heavysnowshowers_day" -> R.drawable._45d
+        "heavysnowshowers_night" -> R.drawable._45n
 
-        //add more later
-        //light rain shower + thunder
-        //"lightrainshowersandthunder_day" -> R.drawable.
+        //rain shower + thunder
+        "lightrainshowersandthunder_day" -> R.drawable._24d
+        "lightrainshowersandthunder_night" -> R.drawable._24n
+        "rainshowersandthunder_day" -> R.drawable._06d
+        "rainshowersandthunder_night" -> R.drawable._06n
+        "heavyrainshowersandthunder_day" -> R.drawable._25d
+        "heavyrainshowersandthunder_night" -> R.drawable._25n
+
+        //sleet + shower + thunder
+        "lightsleetshowersandthunder_day" -> R.drawable._26d
+        "lightsleetshowersandthunder_night" -> R.drawable._26n
+        "sleetshowersandthunder_day" -> R.drawable._20d
+        "sleetshowersandthunder_night" -> R.drawable._20n
+        "heavysleetshowersandthunder_day" -> R.drawable._27d
+        "heavysleetshowersandthunder_night" -> R.drawable._27n
+
+        // snow + shower + thunder
+        "lightsnowshowersandthunder_day" -> R.drawable._28d
+        "lightsnowshowersandthunder_night" -> R.drawable._28n
+        "snowshowersandthunder_day" -> R.drawable._21d
+        "snowshowersandthunder_night" -> R.drawable._21n
+        "heavysnowshowersandthunder_day" -> R.drawable._29d
+        "heavysnowshowersandthunder_night" -> R.drawable._29n
+
+        //rain + thunder
+        "lightrainandthunder" -> R.drawable._30
+        "rainandthunder" -> R.drawable._22
+        "heavyrainandthunder" -> R.drawable._11
+
+        //sleet + thunder
+        "lightsleetandthunder" -> R.drawable._31
+        "sleetandthunder" -> R.drawable._23
+        "heavysleetandthunder" -> R.drawable._32
+
+        //snow + thunder
+        "lightsnowandthunder" -> R.drawable._33
+        "snowandthunder" -> R.drawable._14
+        "heavysnowandthunder" -> R.drawable._34
+
+
 
 
 
@@ -268,11 +308,14 @@ fun WeatherCard(
                 Text("${temperature}°C", fontSize = 20.sp)
             }
             Spacer(modifier = Modifier.width(16.dp))
-            Image(
-                painter = painterResource(id = iconRes),
-                contentDescription = symbolCode,
-                modifier = Modifier.size(100.dp)
-            )
+            Column {
+                Image(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = symbolCode,
+                    modifier = Modifier.size(100.dp)
+                )
+                Text(text = symbolCodeToString(symbolCode))
+            }
             Text("${windSpeed}")
             Image(
                 painter = painterResource(R.drawable.windy),
@@ -294,4 +337,8 @@ fun rotatableWindArrow(direction: Double) {
                 rotationZ = direction.toFloat()
             )
     )
+}
+
+fun symbolCodeToString(symbolCode: String): String {
+    return symbolCode.replace("_", " ")
 }
