@@ -10,14 +10,14 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 
 @Composable
 fun loadMapStyle(): MapStyleOptions? {
-    // Leser JSON filen
+    // Reads the JSON filen
     val context = LocalContext.current
     return try {
-        val json = context.resources.openRawResource(R.raw.stil1).bufferedReader().use {it.readText().trimIndent()}
-        // Laster inn JSON-stilen
+        val json = context.resources.openRawResource(R.raw.stil2).bufferedReader().use {it.readText().trimIndent()}
+        //Load the JSON style from Snazzy Maps
         MapStyleOptions(json)
     } catch (e: Exception) {
-        Log.e("Mapstyle", "Stilen funker ikke as..", e)
+        Log.e("Mapstyle", "The style does not work...", e)
         null
     }
 }

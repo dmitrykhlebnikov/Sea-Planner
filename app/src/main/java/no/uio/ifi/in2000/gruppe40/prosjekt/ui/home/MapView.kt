@@ -20,7 +20,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -35,7 +34,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLngBounds
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
@@ -58,8 +56,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ShowBoats
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.findOverlappingAlerts
 import no.uio.ifi.in2000.gruppe40.prosjekt.isOverlap
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.BoatViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 
 
@@ -364,14 +362,16 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     expanded = menuExpanded,
                     onDismissRequest = { menuExpanded = false },
                     modifier = Modifier
-                        .width(220.dp)
+                        .width(300.dp)
                         .background(Color.White, RoundedCornerShape(8.dp))
                 ) {
                     @Composable
                     fun FilterRow(
                         label: String,
+                        imageResId: Int,
                         checked: Boolean,
                         onToggle: (Boolean) -> Unit
+
                     ) {
                         DropdownMenuItem(
                             text = {
@@ -379,13 +379,18 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                                     Checkbox(checked = checked, onCheckedChange = null)
                                     Spacer(Modifier.width(8.dp))
                                     Text(label)
+                                    Image(
+                                        painter = painterResource(id =imageResId),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(30.dp)
+                                    )
                                 }
                             },
                             onClick = { onToggle(!checked) }
                         )
                     }
 
-                    FilterRow("Vis alle båter", showAll) {
+                    FilterRow("Vis alle båter", imageResId = R.drawable.towingboaticon, showAll) {
                         showAll = it
                         if (it) {
                             showFishing = false; showTowing = false
@@ -396,25 +401,26 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     }
 
                     Divider()
-                    FilterRow("Fiskebåter", showFishing) {
+                    FilterRow("Fiskebåter", imageResId = R.drawable.fishboat, showFishing) {
                         showFishing = it; if (it) showAll = false
                     }
-                    FilterRow("Slepebåter", showTowing) {
+
+                    FilterRow("Slepebåter", imageResId = R.drawable.purpleboat, showTowing) {
                         showTowing = it; if (it) showAll = false
                     }
-                    FilterRow("Seilbåter", showSailing) {
+                    FilterRow("Seilbåter", imageResId = R.drawable.orangeboat, showSailing) {
                         showSailing = it; if (it) showAll = false
                     }
-                    FilterRow("Patrulje/militære", showEnforcement) {
+                    FilterRow("Patrulje/militære", imageResId = R.drawable.greenboat, showEnforcement) {
                         showEnforcement = it; if (it) showAll = false
                     }
-                    FilterRow("Kommersielle", showCommercial) {
+                    FilterRow("Kommersielle", imageResId = R.drawable.whiteboat, showCommercial) {
                         showCommercial = it; if (it) showAll = false
                     }
-                    FilterRow("Medisinske", showMedical) {
+                    FilterRow("Medisinske", imageResId = R.drawable.redboat, showMedical) {
                         showMedical = it; if (it) showAll = false
                     }
-                    FilterRow("Dykkebåter", showDiving) {
+                    FilterRow("Dykkebåter", imageResId = R.drawable.blackboat, showDiving) {
                         showDiving = it; if (it) showAll = false
                     }
                 }

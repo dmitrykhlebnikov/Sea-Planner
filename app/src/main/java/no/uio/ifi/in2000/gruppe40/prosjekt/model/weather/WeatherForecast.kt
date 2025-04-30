@@ -1,7 +1,8 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.model.weather
 
+//for WeatherScreen
 data class WeatherForecast(
-    val dato: String,
-    val temperatur: Double,
+    val date: String,
+    val temperature: Double,
     val symbolCode: String
 )

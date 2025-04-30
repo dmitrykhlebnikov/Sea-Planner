@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 
 import android.content.Context
 import androidx.compose.foundation.clickable

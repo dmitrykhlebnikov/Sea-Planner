@@ -15,7 +15,7 @@ object WeatherInstanceRF {
                 OkHttpClient.Builder()
                     .addInterceptor { chain ->
                         val request = chain.request().newBuilder()
-                            .header("User-Agent", "in2000-vaerkart/1.0 daniegul@uio.no")
+                            .header("User-Agent", "daniegul@uio.no")
                             .build()
                         chain.proceed(request)
                     }

@@ -28,36 +28,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/*
-@Composable
-fun WeatherList(forecasts: List<WeatherForecast>) {
-    LazyColumn {
-        items(forecasts) { forecast ->
-            Text(text = "Tid: ${forecast.dato}, Temperatur: ${forecast.temperatur} °C")
-        }
-    }
-}
-
-@Composable
-fun WeatherScreen() {
-    val forecasts = remember { mutableStateOf(listOf<WeatherForecast>()) }
-
-    // Dummy data for testing UI
-    val dummyData = listOf(
-        WeatherForecast(dato = "2025-04-10", temperatur = 15.0),
-        WeatherForecast(dato = "2025-04-11", temperatur = 17.5),
-        WeatherForecast(dato = "2025-04-12", temperatur = 13.0)
-    )
-
-    forecasts.value = dummyData
-
-    WeatherList(forecasts = forecasts.value)
-}
-*/
-
 @Composable
 fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
-    //val forecast by viewModel.weatherListe
     val forecast by viewModel.weatherListe.collectAsState()
     val context = LocalContext.current
 
