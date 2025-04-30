@@ -145,8 +145,8 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
         LazyColumn() {
             items(forecast) { item ->
                 WeatherCard(
-                    dato = item.dato,
-                    temperatur = item.temperatur,
+                    date = item.date,
+                    temperature = item.temperature,
                     symbolCode = item.symbolCode
                 )
 
@@ -171,7 +171,7 @@ fun WeatherItem(forecast: WeatherForecast) {
 */
 
 @Composable
-fun WeatherCard(dato: String, temperatur: Double, symbolCode: String) {
+fun WeatherCard(date: String, temperature: Double, symbolCode: String) {
     val iconRes = when (symbolCode) {
         "clearsky_day" -> R.drawable.sun
         "fair_day" -> R.drawable.sun
@@ -190,12 +190,12 @@ fun WeatherCard(dato: String, temperatur: Double, symbolCode: String) {
     }
 
     val timeFormatted = try {
-        val parsed = Instant.parse(dato)
+        val parsed = Instant.parse(date)
         val formatter = DateTimeFormatter.ofPattern("dd.MM : HH:mm")
             .withZone(ZoneId.systemDefault())
         formatter.format(parsed)
     } catch (e: Exception) {
-        dato
+        date
     }
     Card (
         modifier = Modifier
@@ -214,7 +214,7 @@ fun WeatherCard(dato: String, temperatur: Double, symbolCode: String) {
         ) {
             Column {
                 Text("${timeFormatted}", fontSize = 20.sp)
-                Text("${temperatur}°C", fontSize = 20.sp)
+                Text("${temperature}°C", fontSize = 20.sp)
             }
             Spacer(modifier = Modifier.width(16.dp))
             Image(

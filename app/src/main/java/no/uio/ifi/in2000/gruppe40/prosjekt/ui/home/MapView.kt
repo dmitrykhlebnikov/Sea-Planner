@@ -320,14 +320,14 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 ShowBoats(context = context, boats = boatsToShow)
             }
 
-            //Box
-            // --- Vis båter-knapp + Dropdown ---
+            // --- Shows boats + Dropdown ---
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                    //.padding(16.dp),
+                    .fillMaxWidth()
+                    .padding(top = 130.dp),
                 contentAlignment = Alignment.TopEnd
             ) {
+
                 Column {
                     //knapp som viser hvor bruker er
                     finnBruker(
@@ -426,9 +426,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                 }
 
             }
+
+            // The buttons for Markers and Deleting them
             Box(modifier = Modifier
-                .fillMaxWidth(),
-                //.padding(16.dp),
+                .fillMaxWidth()
+                .padding(top = 130.dp),
                 contentAlignment = Alignment.TopStart) {
 
             Column {
