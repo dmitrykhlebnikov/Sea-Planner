@@ -63,20 +63,20 @@ fun BottomNavigationBar(navController: NavHostController) {
             icon = {
                 Icon(
                     painter = painterResource(R.drawable.day_partial_cloud),
-                    contentDescription = "Vær",
+                    contentDescription = "Weather",
                     modifier = Modifier.size(24.dp)
                 )
             }
         )
 
         NavigationBarItem(
-            label = { Text("Hjem") },
+            label = { Text("Home") },
             selected = false,
             onClick = { navController.navigate("home") {
                 launchSingleTop = true
                 restoreState = true
             } },
-            icon = { Icon(Icons.Outlined.Home, contentDescription = "Hjem") }
+            icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") }
         )
 
         NavigationBarItem(

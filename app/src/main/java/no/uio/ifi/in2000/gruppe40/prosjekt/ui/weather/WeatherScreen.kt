@@ -239,8 +239,8 @@ fun WeatherCard(
         "heavyrainshowersandthunder_night" -> R.drawable._25n
 
         //sleet + shower + thunder
-        "lightsleetshowersandthunder_day" -> R.drawable._26d
-        "lightsleetshowersandthunder_night" -> R.drawable._26n
+        "lightssleetshowersandthunder_day" -> R.drawable._26d
+        "lightssleetshowersandthunder_night" -> R.drawable._26n
         "sleetshowersandthunder_day" -> R.drawable._20d
         "sleetshowersandthunder_night" -> R.drawable._20n
         "heavysleetshowersandthunder_day" -> R.drawable._27d

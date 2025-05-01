@@ -31,6 +31,7 @@ class WeatherViewModel : ViewModel() {
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val weatherList: StateFlow<List<WeatherForecast>> = _weatherList
 
+
     //positions that will be shown weather; Dropdownmenu
     private val _locationName = mutableStateOf("Din posisjon")
     val locationName: State<String> = _locationName
@@ -96,12 +97,12 @@ class WeatherViewModel : ViewModel() {
                 )
 
                 val now = LocalDate.now()
-                val withinTwoDays = now.plusDays(2)
-                val twoDayForecast = response.properties.timeseries.filter {
+                val withinThreeDays = now.plusDays(3)
+                val threeDayForecast = response.properties.timeseries.filter {
                     val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                    forecastData in now..withinTwoDays
+                    forecastData in now..withinThreeDays
                 }
-                    _weatherList.value = twoDayForecast.map {
+                    _weatherList.value = threeDayForecast.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
                         val windSpeed = it.data.instant.details.wind_speed
@@ -133,12 +134,12 @@ class WeatherViewModel : ViewModel() {
                     lon =longitude
                 )
                     val now = LocalDate.now()
-                    val withinTwoDays = now.plusDays(2)
-                    val twoDayForecast = response.properties.timeseries.filter {
+                    val withinThreeDays = now.plusDays(3)
+                    val threeDayForecast = response.properties.timeseries.filter {
                         val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                        forecastData in now..withinTwoDays
+                        forecastData in now..withinThreeDays
                     }
-                    _weatherList.value = twoDayForecast.map {
+                    _weatherList.value = threeDayForecast.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
                         val windSpeed = it.data.instant.details.wind_speed
