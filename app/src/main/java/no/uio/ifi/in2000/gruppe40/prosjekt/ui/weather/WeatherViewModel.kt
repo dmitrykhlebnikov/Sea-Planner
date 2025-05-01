@@ -40,8 +40,8 @@ class WeatherViewModel : ViewModel() {
     private val _selectedDayForecast = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val selectedDayForecast: StateFlow<List<WeatherForecast>> = _selectedDayForecast.asStateFlow()
 
-    private val _selectedDate = mutableStateOf<String?>(null)
-    val selectedDate: State<String?> = _selectedDate
+    private val _selectedDate = MutableStateFlow<String?>(null)
+    val selectedDate: StateFlow<String?> = _selectedDate
 
     //positions that will be shown weather; Dropdownmenu
     private val _locationName = mutableStateOf("Din posisjon")
@@ -186,11 +186,16 @@ class WeatherViewModel : ViewModel() {
                 )
                     val now = LocalDate.now()
                     val withinThreeDays = now.plusDays(3)
-                    val threeDayForecast = response.properties.timeseries.filter {
+
+                val filtered = response.properties.timeseries.filter {
+                    val forecastData = LocalDate.parse(it.time.substring(0, 10))
+                    forecastData in now..withinThreeDays
+                }
+                /*val threeDayForecast = response.properties.timeseries.filter {
                         val forecastData = LocalDate.parse(it.time.substring(0, 10))
                         forecastData in now..withinThreeDays
-                    }
-                    _weatherList.value = threeDayForecast.map {
+                    }*/
+                    val fullForecast = filtered.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
                         val windSpeed = it.data.instant.details.wind_speed
@@ -203,6 +208,8 @@ class WeatherViewModel : ViewModel() {
                             windDirection = windDirection
                         )
                     }
+                _weatherList.value = fullForecast
+                _daysList.value = createSummary(fullForecast)
             }
             catch (e: Exception) {
                 Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
