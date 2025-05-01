@@ -1,28 +1,28 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.data.grib
 
+import io.ktor.http.content.NullBody
+import mt.edu.um.cf2.jgribx.GribFile
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 
 class GribRepository {
-    val osloCurrent = Current(pullGribFromApi(ApiEnum.OsloCurrent))
-    val osloWind = Wind(pullGribFromApi(ApiEnum.OsloWeather))
-    val osloWaves = Waves(pullGribFromApi(ApiEnum.OsloWaves))
+    //val gribFile = GribFile("gribFile.grb")
+    var osloList: List<Any> = emptyList()
+    var westNorList: List<Any> = emptyList()
 
-    val westNorCurrent = deserializeList(ApiEnum.WestCurrent)
-    val westNorWeather = deserializeList(ApiEnum.WestWeather)
-    val westNorWaves = deserializeList(ApiEnum.WestWaves)
+    suspend fun createRepository() {
+        val osloCurrent = Current(pullGribFromApiRetrofit(ApiEnum.OsloCurrent))
+        val osloWind = Wind(pullGribFromApiRetrofit(ApiEnum.OsloWeather))
+        val osloWaves = Waves(pullGribFromApiRetrofit(ApiEnum.OsloWaves))
 
+        osloList = listOf(osloCurrent, osloWind, osloWaves)
 
-    fun getOsloList(): List<Any> {
-        val osloList: List<Any> = listOf(osloCurrent, osloWind, osloWaves)
-        return osloList
-    }
+        val westNorCurrent = Current(pullGribFromApiRetrofit(ApiEnum.WestCurrent))
+        val westNorWeather = Wind(pullGribFromApiRetrofit(ApiEnum.WestWeather))
+        val westNorWaves = Waves(pullGribFromApiRetrofit(ApiEnum.WestWaves))
 
-
-    fun getWestNorList(): List<Any> {
-        val westNorList: List<Any> = listOf(westNorCurrent, westNorWeather, westNorWaves)
-        return westNorList
+        westNorList = listOf(westNorCurrent, westNorWeather, westNorWaves)
     }
 }

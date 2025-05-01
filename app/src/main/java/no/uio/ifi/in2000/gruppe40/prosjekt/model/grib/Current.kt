@@ -9,8 +9,10 @@ class Current(
     val gribFile: GribFile
 ) {
     // Dato: relativt til gribfil, typisk denne dagen + et par i fremtiden
-    // Ltvid: BARE UOGRD og VOGRD!!!! f.eks UOGRD/VOGRD eller UOGRD/VOGRD:10, men må være UOGRD eller VOGRD
-    // Koordinater mellom lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
+    // ltvid: BARE DBSL evt DBSL:3
+    // ParameterCode: BARE UOGRD og VOGRD!!!! f.eks UOGRD/VOGRD eller UOGRD/VOGRD:10, men må være UOGRD eller VOGRD
+    // Koordinater Oslo: lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
+    // Koordinater WestNor: LatLon Grid  (52x103) lat: 57.9 to 63.0  (dy 0.05) lon: 4.45 to 7.0  (dx 0.05)
     // returnerer fart i 2 retninger, utifra den kan vi kalkulere direction og fart
 
     fun getCurrentUComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
@@ -40,7 +42,8 @@ class Current(
         val uComponent = getCurrentUComponent(forecastDate, ltvid, latitude, longitude)
         val vComponent = getCurrentVComponent(forecastDate, ltvid, latitude, longitude)
 
-        return atan2(uComponent, vComponent)
+        val theta = Math.toDegrees(atan2(uComponent, vComponent))
+        return (theta + 360) % 360
     }
 
 }

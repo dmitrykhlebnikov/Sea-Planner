@@ -27,39 +27,40 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.*
-import com.google.android.gms.maps.model.CameraPosition
-import no.uio.ifi.in2000.gruppe40.prosjekt.R
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherPoint
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.random.Random
-import androidx.compose.runtime.getValue
-
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.*
+import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherPoint
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.findOverlappingAlerts
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.isOverlap
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
-
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
+import java.util.Calendar
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
 
 
 fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int): BitmapDescriptor {
@@ -76,7 +77,7 @@ fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int):
 
 
 @Composable
-fun MapView(viewModel: WeatherViewModel = viewModel() ) {
+fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: HomeScreenViewModel) {
 
     val alertPolygons = viewModel.alertPolygons
     val selectedAlerts = viewModel.selectedAlerts
@@ -84,6 +85,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
     var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val boatViewModel: BoatViewModel = viewModel()
+    val gribRepository by homeScreenViewModel.gribRepositoryState.collectAsState()
+    var osloGribObjectList = gribRepository.osloList
+    var westNorGribObjectList = gribRepository.westNorList
 
 
     // Boats:
@@ -193,7 +197,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box {
-
             GoogleMap(
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
@@ -233,27 +236,138 @@ fun MapView(viewModel: WeatherViewModel = viewModel() ) {
                     )
                 }
 
+                val todayDateAndTime: Calendar = Calendar.getInstance()
+                val coordinateStep = 0.10
 
                 // Draw heatmaps for rain and wave height
-                if (viewModel.selectedOption == "nedbør" || viewModel.selectedOption == "bølgehøyde") {
-                    weatherData.points.forEach { point ->
-                        Circle(
-                            center = point.latLng,
-                            radius = 250.0,
-                            fillColor = Color(0x550000FF),
-                            strokeWidth = 0f
-                        )
+                if (viewModel.selectedOption == "nedbør") {
+                    var osloWind = osloGribObjectList.get(1) as Wind
+                    var westNorWind = westNorGribObjectList.get(1) as Wind
+
+                    var lat = 58.9
+
+                    while (lat <= 60.0) {
+                        var lon = 9.8
+                        while (lon <= 11.2) {
+                            if (osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                PrecipationHeatMap(osloWind, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+
+                    lat = 57.9
+                    while (lat <= 63.0) {
+                        var lon = 4.45
+                        while (lon <= 7.0) {
+                            if (westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                PrecipationHeatMap(westNorWind, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
                     }
                 }
 
+                if (viewModel.selectedOption == "bølgehøyde") {
+                    var osloWaves = osloGribObjectList.get(2) as Waves
+                    var westNorWaves = westNorGribObjectList.get(2) as Waves
+
+                    var lat = 58.9
+
+                    while (lat <= 60.0) {
+                        var lon = 9.8
+                        while (lon <= 11.2) {
+                            if (osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                WavesHeatMap(osloWaves, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+
+                    lat = 57.9
+                    while (lat <= 63.0) {
+                        var lon = 4.45
+                        while (lon <= 7.0) {
+                            if (westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                WavesHeatMap(westNorWaves, todayDateAndTime, lat, lon)
+                            }
+
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+                }
+
+
                 // Draw arrows for wind and current
-                if (viewModel.selectedOption == "vind" || viewModel.selectedOption == "strøm") {
-                    weatherData.arrows.forEach { arrow ->
-                        Polyline(
-                            points = arrow.path,
-                            color = Color.Red,
-                            width = 5f
-                        )
+                if (viewModel.selectedOption == "vind") {
+                    var osloWind = osloGribObjectList.get(1) as Wind
+                    var westNorWind = westNorGribObjectList.get(1) as Wind
+
+                    var lat = 58.9
+
+                    while (lat <= 60.0) {
+                        var lon = 9.8
+                        while (lon <= 11.2) {
+                            if (osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                WindArrow(context ,osloWind, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+
+
+                    lat = 57.9
+                    while (lat <= 63.0) {
+                        var lon = 4.45
+                        while (lon <= 7.0) {
+                            if (westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > 0 &&
+                                westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < 100) {
+                                WindArrow(context, westNorWind, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+                }
+
+                if (viewModel.selectedOption == "strøm") {
+                    var osloCurrent = osloGribObjectList.get(0) as Current
+                    var westNorCurrent = westNorGribObjectList.get(0) as Current
+                    var lat = 58.9
+
+                    while (lat <= 60.0) {
+                        var lon = 9.8
+                        while (lon <= 11.2) {
+                            if (osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) > -2 &&
+                                osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) < 15) {
+                                WaterArrow(context ,osloCurrent, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
+                    }
+
+                    lat = 57.9
+                    while (lat <= 63.0) {
+                        var lon = 4.45
+                        while (lon <= 7.0) {
+                            if (westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) > -2 &&
+                                westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) < 15) {
+                                WaterArrow(context ,westNorCurrent, todayDateAndTime, lat, lon)
+                            }
+                            lon += coordinateStep
+                        }
+                        lat += coordinateStep
                     }
                 }
 

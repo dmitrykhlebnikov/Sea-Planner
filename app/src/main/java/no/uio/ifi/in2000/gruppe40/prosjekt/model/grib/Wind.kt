@@ -51,6 +51,7 @@ class Wind(
         val uComponent = getWindUComponent(forecastDate, ltvid, latitude, longitude)
         val vComponent = getWindVComponent(forecastDate, ltvid, latitude, longitude)
 
-        return atan2(uComponent, vComponent)
+        val theta = Math.toDegrees(atan2(uComponent, vComponent))
+        return (theta + 360) % 360
     }
 }

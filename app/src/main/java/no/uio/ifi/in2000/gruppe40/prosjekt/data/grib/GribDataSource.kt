@@ -34,10 +34,10 @@ fun pullGribFromApi(area: ApiEnum): GribFile {
     val inputStream = connection.inputStream
 
     // Open an output stream to save the file
-    val fileOutputStream = FileOutputStream("oslofjord.grb")
+    val fileOutputStream = FileOutputStream("gribFile.grb")
 
     // Buffer to hold data while reading
-    val buffer = ByteArray(4096)
+    val buffer = ByteArray(8192)
     var bytesRead: Int
 
     // Read data into buffer and write it to the output stream
@@ -51,9 +51,9 @@ fun pullGribFromApi(area: ApiEnum): GribFile {
 
     println("File downloaded successfully!")
 
-    val gribFile = GribFile("oslofjord.grb")
+    val gribFile = GribFile("gribFile.grb")
 
-    val file = File("oslofjord.grb")
+    val file = File("gribFile.grb")
     file.delete()
 
     return gribFile

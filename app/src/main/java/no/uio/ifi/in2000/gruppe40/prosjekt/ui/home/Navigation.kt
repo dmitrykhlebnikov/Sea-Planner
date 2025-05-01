@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreen
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationScreen2
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
@@ -30,9 +31,10 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun AppNavigator() {
+fun AppNavigator(homeScreenViewModel: HomeScreenViewModel) {
     val navController = rememberNavController()
     val weatherviewModel: WeatherViewModel = viewModel()
+
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { innerPadding ->
@@ -41,7 +43,7 @@ fun AppNavigator() {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { HomeScreen(weatherviewModel) }
+            composable("home") { HomeScreen(weatherviewModel, homeScreenViewModel) }
             composable("notifications") {NotificationScreen2()}
             composable("weather") { WeatherScreen(weatherviewModel) }
         }
