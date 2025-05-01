@@ -176,15 +176,16 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     var showDiving       by remember { mutableStateOf(false) }
 
     val boatsToShow = when {
-        showAll         -> allBoats
-        showFishing     -> fishingBoats
-        showTowing      -> towingBoats
-        showSailing     -> sailingBoats
-        showEnforcement -> enforcementBoats
-        showCommercial  -> commercialBoats
-        showMedical     -> medicalBoats
-        showDiving      -> divingBoats
-        else            -> emptyList()
+        showAll -> allBoats
+        else -> buildList {
+            if(showFishing) addAll(fishingBoats)
+            if(showTowing) addAll(towingBoats)
+            if(showSailing) addAll(sailingBoats)
+            if(showEnforcement) addAll(enforcementBoats)
+            if(showCommercial) addAll(commercialBoats)
+            if(showMedical) addAll(medicalBoats)
+            if(showDiving) addAll(divingBoats)
+        }
     }
 
 
