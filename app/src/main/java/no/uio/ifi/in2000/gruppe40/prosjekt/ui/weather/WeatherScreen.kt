@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,19 +15,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 @Composable
 fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     val forecast by viewModel.weatherList.collectAsState()
+    val days by viewModel.daysList.collectAsState()
+    val showDialog by viewModel.showDialog.collectAsState()
+
     val context = LocalContext.current
     val errorMessage = viewModel.errorMessage.value
 
@@ -38,7 +45,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     // markers:
 
     val markers by viewModel.the_markers.collectAsState()
-    //val markers = viewModel.the_markers
 
     val alternatives = buildList {
         if (!locationAccessDenied) add("Din posisjon")
@@ -141,20 +147,59 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
             )
         }
 
-
-
         LazyColumn() {
-            items(forecast) { item ->
+            items(days) { item ->
+                val date = item.date.substring(0,10)
+                val temp = item.temperature.toInt()
                 WeatherCard(
+                    forecast = item,
                     date = item.date,
                     temperature = item.temperature,
                     symbolCode = item.symbolCode,
-                    windSpeed = item.windSpeed,
-                    windDirection = item.windDirection
+                    onClick = {
+                        clickedDate ->
+                        viewModel.setSelectedDate(date)
+                        viewModel.openDialog(clickedDate)
+
+                    },
                 )
 
             }
         }
+
+        if (showDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    viewModel.closeDialog()
+                },
+                confirmButton = {
+                    TextButton(onClick = {viewModel.closeDialog()}) {
+                        Text("Lukk")
+                    }
+                },
+                title = {
+                    Text("Hourly forcast")
+                },
+                text = {
+                    LazyColumn() {
+                        val filteredForecast = forecast.filter { it.date.substring(0,10) == viewModel.selectedDate.value}
+                        items(filteredForecast) { item ->
+                            HourlyForecastCard(
+                                forecast = item,
+                                date = item.date,
+                                temperature = item.temperature,
+                                symbolCode = item.symbolCode,
+                                windSpeed = item.windSpeed,
+                                windDirection = item.windDirection
+                            )
+
+                        }
+                    }
+                }
+            )
+        }
+
+
     }
 
     LaunchedEffect(Unit) {
@@ -165,10 +210,110 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 
 @Composable
 fun WeatherCard(
-    date: String, temperature: Double,
+    date: String,
+    temperature: Double,
+    forecast: WeatherForecast,
+    symbolCode: String,
+    onClick: (String) -> Unit,
+) {
+    val date = forecast.date.substring(0,10)
+    val temp = forecast.temperature.toInt()
+
+    Card (
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick(date) }
+            .padding(10.dp),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.background
+        ),
+    ) {
+        Column(modifier = Modifier.padding(10.dp)) {
+            Text(date)
+            Text("$temp")
+            Column {
+                Image(
+                    painter = fetchImage(symbolCode),
+                    contentDescription = symbolCode,
+                    modifier = Modifier.size(100.dp)
+                )
+                Text(text = symbolCodeToString(symbolCode))
+            }
+        }
+    }
+}
+
+@Composable
+fun HourlyForecastCard(
+    forecast: WeatherForecast,
+    date: String,
+    temperature: Double,
     symbolCode: String,
     windSpeed: Double,
     windDirection: Double) {
+
+    val time = LocalDateTime.parse(forecast.date, DateTimeFormatter.ISO_DATE_TIME)
+    val formattedTime = time.format(DateTimeFormatter.ofPattern("HH:mm"))
+
+
+    val timeFormatted = try {
+        val parsed = Instant.parse(date)
+        val formatter = DateTimeFormatter.ofPattern("dd.MM : HH:mm")
+            .withZone(ZoneId.systemDefault())
+        formatter.format(parsed)
+    } catch (e: Exception) {
+        date
+    }
+        Row(
+            modifier = Modifier
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                //Text("${timeFormatted}", fontSize = 20.sp)
+                Text("${formattedTime}", fontSize = 20.sp)
+                Text("${forecast.temperature}°C", fontSize = 20.sp)
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column {
+                Image(
+                    painter = fetchImage(symbolCode),
+                    contentDescription = symbolCode,
+                    modifier = Modifier.size(100.dp)
+                )
+                Text(text = symbolCodeToString(symbolCode))
+            }
+            Text("${windSpeed}")
+            Image(
+                painter = painterResource(R.drawable.windy),
+                contentDescription = "icon indicating wind",
+                modifier = Modifier.size(20.dp)
+            )
+            rotatableWindArrow(windDirection)
+        }
+}
+
+@Composable
+fun rotatableWindArrow(direction: Double) {
+    Image(
+        painter = painterResource(R.drawable.arrow),
+        contentDescription = "icon indicating wind direction",
+        modifier = Modifier.size(20.dp)
+            .graphicsLayer (
+                rotationZ = direction.toFloat()
+            )
+    )
+}
+
+fun symbolCodeToString(symbolCode: String): String {
+    return symbolCode.replace("_", " ")
+}
+
+
+@Composable
+fun fetchImage(symbolCode: String): Painter {
     val iconRes = when (symbolCode) {
         //based on weather icons from Yr
         //https://hjelp.yr.no/hc/en-us/articles/203786121-Weather-symbols-on-Yr
@@ -269,76 +414,7 @@ fun WeatherCard(
         "snowandthunder" -> R.drawable._14
         "heavysnowandthunder" -> R.drawable._34
 
-
-
-
-
-
-
-
         else -> R.drawable.warning
     }
-
-    val timeFormatted = try {
-        val parsed = Instant.parse(date)
-        val formatter = DateTimeFormatter.ofPattern("dd.MM : HH:mm")
-            .withZone(ZoneId.systemDefault())
-        formatter.format(parsed)
-    } catch (e: Exception) {
-        date
-    }
-    Card (
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(10.dp),
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.background
-        ),
-
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text("${timeFormatted}", fontSize = 20.sp)
-                Text("${temperature}°C", fontSize = 20.sp)
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Image(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = symbolCode,
-                    modifier = Modifier.size(100.dp)
-                )
-                Text(text = symbolCodeToString(symbolCode))
-            }
-            Text("${windSpeed}")
-            Image(
-                painter = painterResource(R.drawable.windy),
-                contentDescription = "icon indicating wind",
-                modifier = Modifier.size(20.dp)
-            )
-            rotatableWindArrow(windDirection)
-        }
-    }
-}
-
-@Composable
-fun rotatableWindArrow(direction: Double) {
-    Image(
-        painter = painterResource(R.drawable.arrow),
-        contentDescription = "icon indicating wind direction",
-        modifier = Modifier.size(20.dp)
-            .graphicsLayer (
-                rotationZ = direction.toFloat()
-            )
-    )
-}
-
-fun symbolCodeToString(symbolCode: String): String {
-    return symbolCode.replace("_", " ")
+    return painterResource(id = iconRes)
 }

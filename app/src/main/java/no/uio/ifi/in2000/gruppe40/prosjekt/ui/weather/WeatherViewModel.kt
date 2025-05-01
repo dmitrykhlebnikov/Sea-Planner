@@ -13,6 +13,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.GeocodingDataSource.fetchLatLngFromPlace
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
@@ -31,6 +32,16 @@ class WeatherViewModel : ViewModel() {
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val weatherList: StateFlow<List<WeatherForecast>> = _weatherList
 
+    //days of the forecast
+    private val _daysList = MutableStateFlow<List<WeatherForecast>>(emptyList())
+    val daysList: StateFlow<List<WeatherForecast>> = _daysList.asStateFlow()
+
+    //
+    private val _selectedDayForecast = MutableStateFlow<List<WeatherForecast>>(emptyList())
+    val selectedDayForecast: StateFlow<List<WeatherForecast>> = _selectedDayForecast.asStateFlow()
+
+    private val _selectedDate = mutableStateOf<String?>(null)
+    val selectedDate: State<String?> = _selectedDate
 
     //positions that will be shown weather; Dropdownmenu
     private val _locationName = mutableStateOf("Din posisjon")
@@ -53,6 +64,22 @@ class WeatherViewModel : ViewModel() {
         LatLng(57.0, 4.0),  //Limit the South-West
         LatLng(71.5, 31.0) //Limit the North-East
     )
+
+    private val _showDialog = MutableStateFlow(false)
+    val showDialog: StateFlow<Boolean> = _showDialog
+
+    fun openDialog(date: String) {
+        selectDay(date)
+        _showDialog.value = true
+    }
+
+    fun closeDialog() {
+        _showDialog.value = false
+    }
+
+    fun setSelectedDate(date: String) {
+        _selectedDate.value = date
+    }
 
     fun settZoomPosition(place: String, context: Context) {
         viewModelScope.launch {
@@ -85,6 +112,26 @@ class WeatherViewModel : ViewModel() {
         }
     }
 
+    //fetches the
+    private fun createSummary(list: List<WeatherForecast>): List<WeatherForecast> {
+        return list.groupBy { it.date.substring(0,10) }
+            .mapNotNull { (_, forecasts) ->
+                val selected = forecasts.firstOrNull {
+                    it.date.contains("T12:00") }
+                    ?: forecasts.firstOrNull()
+                selected
+            }
+    }
+
+    fun selectDay(date: String) {
+        val allForDay = _weatherList.value.filter {
+            it.date.startsWith(date)
+        }
+
+        val sorted = allForDay.sortedBy { it.date }
+        val first24 = sorted.take(24)
+    }
+
 
     //Fetches weather from the user's position
     private fun fetchWeatherFromUser(latitude: Double, longitude: Double) {
@@ -95,14 +142,16 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon =longitude
                 )
-
                 val now = LocalDate.now()
                 val withinThreeDays = now.plusDays(3)
-                val threeDayForecast = response.properties.timeseries.filter {
+
+                val filtered = response.properties.timeseries.filter {
                     val forecastData = LocalDate.parse(it.time.substring(0, 10))
                     forecastData in now..withinThreeDays
                 }
-                    _weatherList.value = threeDayForecast.map {
+
+                val fullForecast = filtered.map {
+                    //_weatherList.value = threeDayForecast.map {
                         val temperature = it.data.instant.details.air_temperature
                         val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
                         val windSpeed = it.data.instant.details.wind_speed
@@ -116,6 +165,8 @@ class WeatherViewModel : ViewModel() {
                         windDirection = windDirection
                     )
                 }
+                _weatherList.value = fullForecast
+                _daysList.value = createSummary(fullForecast)
             }
             catch (e: Exception) {
                 Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
