@@ -10,8 +10,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -26,9 +30,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -59,6 +69,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Calendar
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -208,6 +219,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 onMapClick = {
                     latLng ->
                     keyController?.hide()
+                    selectedMarker = null
                     if (markerMode) {
 
                         val newMarker = InteractableMarkers(
@@ -584,48 +596,81 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 thisMarker ->
                 if (!markerMode) {
                     var newName by remember { mutableStateOf(thisMarker.name) }
-                    Card (
+                    var offsetX by remember { mutableStateOf(0f) }
+                    var offsetY by remember { mutableStateOf(0f) }
+                    var showTextField by remember { mutableStateOf(false) }
+                    Box(
                         modifier = Modifier
-                            .align(Alignment.Center)
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                    Card(
+                        modifier = Modifier
+                            .offset { (IntOffset(offsetX.roundToInt(), offsetY.roundToInt())) }
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    offsetX += dragAmount.x
+                                    offsetY += dragAmount.y
+                                }
+                            }
                             .padding(16.dp),
                         elevation = CardDefaults.cardElevation(8.dp)
-                    ){
-                        Column (modifier = Modifier.padding(16.dp)){
-                            Text("Valgt markør: ${thisMarker.name}")
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            if (showTextField) {
+                                OutlinedTextField(
+                                    value = newName,
+                                    onValueChange = { newName = it },
+                                    label = { Text("Navn") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions.Default.copy(
+                                        imeAction = ImeAction.Done
+                                    ),
+                                    keyboardActions = KeyboardActions(
+                                        onDone = {
+                                            thisMarker.name = newName
+                                            keyController?.hide()
+                                            showTextField = false
+                                        }
+                                    )
+                                )
+                            } else {
+                                Text(text = "${thisMarker.name}",
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clickable {
+                                        showTextField = true
+                                    })
+                            }
+
+
+                            Divider()
                             Text("Lat: ${thisMarker.position.latitude}")
                             Text("Lng: ${thisMarker.position.longitude}")
+                            CopyValuesFromButton("${thisMarker.position.latitude}, ${thisMarker.position.longitude}")
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text("Rediger navn?")
-                            OutlinedTextField(
-                                value = newName,
-                                onValueChange = {newName = it},
-                                label = {Text("Navn")}
-                            )
+
                             Spacer(modifier = Modifier.height(8.dp))
                             Row {
-                                Button(onClick = {
-                                    thisMarker.name = newName
-                                    selectedMarker = null
-                                }) {
-                                    Text("Lagre")
-                                }
                                 Button(onClick = {
                                     viewModel.removeMarker(thisMarker)
                                     selectedMarker = null
                                 }) {
-                                    Image(
-                                        painter = painterResource(R.drawable.bin2),
-                                        contentDescription = "Fjern marker",
-                                        modifier = Modifier.size(50.dp)
-                                    )
+                                    Text("Fjern")
                                 }
                             }
-                            Button(onClick = {selectedMarker = null}) {
+                            Button(onClick = { selectedMarker = null }) {
                                 Text("Lukk")
                             }
 
                         }
                     }
+                }
                 }
             }
 
@@ -743,5 +788,17 @@ fun findUser(
 
 }
 
+@Composable
+fun CopyValuesFromButton(text: String) {
+    val clipboardManager = LocalClipboardManager.current
 
-
+    Button(onClick = {
+        clipboardManager.setText(AnnotatedString(text))
+    }) {
+        Image(
+            painter = painterResource(R.drawable.copy),
+            contentDescription = "copy the values",
+            modifier = Modifier.size(50.dp)
+        )
+    }
+}
