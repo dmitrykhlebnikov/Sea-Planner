@@ -26,6 +26,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 
 class WeatherViewModel : ViewModel() {
     //Fetches weather
@@ -142,12 +144,15 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon =longitude
                 )
-                val now = LocalDate.now()
-                val withinThreeDays = now.plusDays(3)
 
+                val now = ZonedDateTime.now(ZoneOffset.UTC)
+                val withinThreeDays = now.plusDays(3)
+                // the API shows weather data that may be outdated
+                // therefore skip 2 hours, so that it becomes forecast
                 val filtered = response.properties.timeseries.filter {
-                    val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                    forecastData in now..withinThreeDays
+                    val forecastData = ZonedDateTime.parse(it.time)
+                    forecastData.isAfter(now.plusHours(2)) && forecastData.isBefore(withinThreeDays)
+                    //forecastData in now..withinThreeDays
                 }
 
                 val fullForecast = filtered.map {
@@ -184,12 +189,13 @@ class WeatherViewModel : ViewModel() {
                     lat = latitude,
                     lon =longitude
                 )
-                    val now = LocalDate.now()
+                    val now = ZonedDateTime.now(ZoneOffset.UTC)
                     val withinThreeDays = now.plusDays(3)
 
                 val filtered = response.properties.timeseries.filter {
-                    val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                    forecastData in now..withinThreeDays
+                    val forecastData = ZonedDateTime.parse(it.time)
+                    forecastData.isAfter(now.plusHours(2)) && forecastData.isBefore(withinThreeDays)
+
                 }
                 /*val threeDayForecast = response.properties.timeseries.filter {
                         val forecastData = LocalDate.parse(it.time.substring(0, 10))

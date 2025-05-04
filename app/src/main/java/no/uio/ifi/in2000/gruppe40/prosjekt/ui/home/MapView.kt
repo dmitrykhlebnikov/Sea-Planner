@@ -200,9 +200,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     }
 
 
-
     val weatherData = viewModel.weatherData // Get data from ViewModel
-
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,

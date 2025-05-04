@@ -104,4 +104,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation ("org.slf4j:slf4j-api:1.7.30" )
     implementation ("org.slf4j:slf4j-simple:1.7.30")
+
+    testImplementation("androidx.arch.core:core-testing:2.1.0")
+    testImplementation("org.mockito:mockito-core:3.9.0")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.7.0")
+    testImplementation("org.junit.jupiter:junit-jupiter-engine:5.7.0")
 }
