@@ -22,6 +22,9 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.weatherAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
@@ -30,6 +33,8 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class WeatherViewModel : ViewModel() {
+    val weatherRepository = WeatherRepository(WeatherInstanceRF.api)
+
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val weatherList: StateFlow<List<WeatherForecast>> = _weatherList
@@ -70,8 +75,13 @@ class WeatherViewModel : ViewModel() {
     private val _showDialog = MutableStateFlow(false)
     val showDialog: StateFlow<Boolean> = _showDialog
 
+    /*
     fun openDialog(date: String) {
         selectDay(date)
+        _showDialog.value = true
+    }*/
+
+    fun openDialog() {
         _showDialog.value = true
     }
 
@@ -125,6 +135,7 @@ class WeatherViewModel : ViewModel() {
             }
     }
 
+    /*
     fun selectDay(date: String) {
         val allForDay = _weatherList.value.filter {
             it.date.startsWith(date)
@@ -133,12 +144,27 @@ class WeatherViewModel : ViewModel() {
         val sorted = allForDay.sortedBy { it.date }
         val first24 = sorted.take(24)
     }
+     */
 
 
     //Fetches weather from the user's position
     private fun fetchWeatherFromUser(latitude: Double, longitude: Double) {
         viewModelScope.launch {
             _locationName.value = "User location"
+            _errorMessage.value = null
+
+            val result = weatherRepository.fetchWeather(latitude, longitude)
+
+            if (result.isSuccess) {
+                val response = result.getOrThrow()
+                val filteredForecast = filterForecast(response)
+                _weatherList.value = filteredForecast
+                _daysList.value = createSummary(filteredForecast)
+            } else {
+                _errorMessage.value = "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                    Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
+            }
+            /*
             try {
                 val response = WeatherInstanceRF.api.getForecast(
                     lat = latitude,
@@ -175,7 +201,7 @@ class WeatherViewModel : ViewModel() {
             }
             catch (e: Exception) {
                 Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
-            }
+            }*/
         }
     }
 
@@ -184,6 +210,19 @@ class WeatherViewModel : ViewModel() {
         viewModelScope.launch {
             _locationName.value = placeName
             _errorMessage.value = null
+
+            val result = weatherRepository.fetchWeather(latitude, longitude)
+
+            if (result.isSuccess) {
+                val response = result.getOrThrow()
+                val filteredForecast = filterForecast(response)
+                _weatherList.value = filteredForecast
+                _daysList.value = createSummary(filteredForecast)
+            } else {
+                _errorMessage.value = "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
+            }
+            /*
             try {
                 val response = WeatherInstanceRF.api.getForecast(
                     lat = latitude,
@@ -220,7 +259,7 @@ class WeatherViewModel : ViewModel() {
             catch (e: Exception) {
                 Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
 
-            }
+            }*/
         }
     }
 
@@ -243,6 +282,26 @@ class WeatherViewModel : ViewModel() {
         } catch (e: SecurityException) {
             Log.e("WeatherVM", "Missing permission: ${e.message}")
         }
+    }
+
+    private fun filterForecast(response: WeatherResponse): List<WeatherForecast> {
+        val now = ZonedDateTime.now(ZoneOffset.UTC)
+        val withinThreeDays = now.plusDays(3)
+
+        return response.properties.timeseries
+            .filter {
+                val forecastTime = ZonedDateTime.parse(it.time)
+                forecastTime.isAfter(now.plusHours(2)) && forecastTime.isBefore(withinThreeDays)
+            }
+            .map {
+                WeatherForecast(
+                    date = it.time,
+                    temperature = it.data.instant.details.air_temperature,
+                    symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day",
+                    windSpeed = it.data.instant.details.wind_speed,
+                    windDirection = it.data.instant.details.wind_from_direction
+                )
+            }
     }
 
 

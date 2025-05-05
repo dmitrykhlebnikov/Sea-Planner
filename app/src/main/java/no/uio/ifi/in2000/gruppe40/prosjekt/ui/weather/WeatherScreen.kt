@@ -160,7 +160,8 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                     onClick = {
                         clickedDate ->
                         viewModel.setSelectedDate(date)
-                        viewModel.openDialog(clickedDate)
+                        //viewModel.openDialog(clickedDate)
+                        viewModel.openDialog()
 
                     },
                 )

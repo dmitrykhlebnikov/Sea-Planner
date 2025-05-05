@@ -15,6 +15,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.Summary
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.TimeSeries
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherDetails
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.weatherAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
@@ -159,7 +161,6 @@ class ExampleUnitTest {
             println(repository.getBoatList())
         }
     }
-
 
 }
 
