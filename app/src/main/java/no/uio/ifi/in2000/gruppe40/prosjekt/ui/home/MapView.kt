@@ -258,7 +258,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
 
                 val todayDateAndTime: Calendar = Calendar.getInstance()
-                val coordinateStep = 0.10
+                var coordinateStep = 0.10
 
                 // Draw heatmaps for rain and wave height
                 if (viewModel.selectedOption == "nedbør") {
@@ -297,6 +297,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     var osloWaves = osloGribObjectList.get(2) as Waves
                     var westNorWaves = westNorGribObjectList.get(2) as Waves
 
+
                     var lat = 58.9
 
                     while (lat <= 60.0) {
@@ -331,7 +332,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 if (viewModel.selectedOption == "vind") {
                     var osloWind = osloGribObjectList.get(1) as Wind
                     var westNorWind = westNorGribObjectList.get(1) as Wind
-
+                    coordinateStep = 0.30
                     var lat = 58.9
 
                     while (lat <= 60.0) {
@@ -365,6 +366,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     var osloCurrent = osloGribObjectList.get(0) as Current
                     var westNorCurrent = westNorGribObjectList.get(0) as Current
                     var lat = 58.9
+                    coordinateStep = 0.30
 
                     while (lat <= 60.0) {
                         var lon = 9.8
