@@ -1,5 +1,7 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +14,12 @@ class HomeScreenViewModel : ViewModel() {
     private val _gribRepositoryState = MutableStateFlow(GribRepository())
     val gribRepositoryState: StateFlow<GribRepository> = _gribRepositoryState.asStateFlow()
 
+    private val _searchMode = MutableStateFlow(false)
+    val searchMode: StateFlow<Boolean> = _searchMode.asStateFlow()
+
+    fun toggleSearchMode() {
+        _searchMode.value = !_searchMode.value
+    }
     init {
         viewModelScope.launch {
             val gribRepository = GribRepository()

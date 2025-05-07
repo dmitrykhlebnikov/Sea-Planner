@@ -306,7 +306,7 @@ class WeatherViewModel : ViewModel() {
 
 
     //Dzaner?
-    var selectedOption by mutableStateOf("Velg visning av værforhold")
+    var selectedOption by mutableStateOf("Værforhold")
         private set
 
     var weatherData by mutableStateOf(WeatherData(emptyList(), emptyList()))

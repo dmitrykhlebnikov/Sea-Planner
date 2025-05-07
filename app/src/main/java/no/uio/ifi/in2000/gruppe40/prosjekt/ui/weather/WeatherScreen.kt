@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +30,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+
 
 @Composable
 fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
@@ -43,6 +46,9 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     var choosenItem by remember { mutableStateOf("Din posisjon") }
 
     val locationAccessDenied = viewModel.locationAccessDenied.value
+
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     // markers:
 
@@ -82,11 +88,15 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     Column (modifier = Modifier
         //.padding(16.dp)
     ) {
-        Text("Forecast",
-            modifier = Modifier
-                .align(Alignment.CenterHorizontally)
-                .padding(10.dp))
-        Divider()
+        if (!isLandscape) {
+            Text(
+                "Forecast",
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(10.dp)
+            )
+            Divider()
+        }
         Row(
             modifier = Modifier
             .align(Alignment.CenterHorizontally)
@@ -185,14 +195,17 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                     }
                 },
                 title = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text("Hourly forecast", fontWeight = FontWeight.Bold)
-                        Divider()
-                        Text("${selectedDay}", fontWeight = FontWeight.Bold)
+                    if (!isLandscape) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text("Hourly forecast", fontWeight = FontWeight.Bold)
+                            Divider()
+                            Text("${selectedDay}", fontWeight = FontWeight.Bold)
+                        }
                     }
+
                 },
                 text = {
                     LazyColumn() {

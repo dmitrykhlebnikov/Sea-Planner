@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,13 +34,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
 import com.google.android.gms.maps.model.LatLng
+import io.ktor.util.converters.DataConversion
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
+import android.content.res.Configuration
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,90 +56,129 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val selectedOption = weatherviewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
     var searchResultLatLng by remember { mutableStateOf<LatLng?>(null) }
+    //var searchMode by remember {mutableStateOf(false)  }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val searchMode by homeScreenViewModel.searchMode.collectAsState()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            //.padding(10.dp)
             .background(MaterialTheme.colorScheme.background),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        Alignment.CenterHorizontally
+        //verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "SEA PLANNER",
-                style = MaterialTheme.typography.headlineMedium,
-            )
+        if (!isLandscape) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "SEA PLANNER",
+                    //style = MaterialTheme.typography.headlineSmall,
+                )
 
-            Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(8.dp))
 
-            Image(
-                painter = painterResource(id = R.drawable.fishing), // your app icon
-                contentDescription = "Boat icon",
-                modifier = Modifier.size(50.dp)
-            )
+                Image(
+                    painter = painterResource(id = R.drawable.fishing), // your app icon
+                    contentDescription = "Boat icon",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
+
 
         // Styled Search Field
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                //.clip(RoundedCornerShape(12.dp))
                 //.background(Color.White)
         ) {
 
             MapView(weatherviewModel, homeScreenViewModel)
 
-            Column(
+            Row(
                 Modifier
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             ) {
-                OutlinedTextField(
-                    value = searchText,
-                    onValueChange = { searchText = it },
-                    label = { Text("Søk etter sted") },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    //
-                    keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        weatherviewModel.settZoomPosition(searchText, context)
-                    }),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                        unfocusedIndicatorColor = Color.Gray,
-                        cursorColor = MaterialTheme.colorScheme.primary
-                    ),
-                    shape = RoundedCornerShape(12.dp)
+                Box(
+                    Modifier.fillMaxWidth(0.3f)
                 )
+
+                //Button(onClick = {
+                //    searchMode = !searchMode
+                //}) {
+                    /*
+                    Image(
+                        painter = painterResource(R.drawable.searchicon),
+                        contentDescription = "Search icon",
+                        modifier = Modifier.size(30.dp)
+                    )*/
+                //}
+
+                if (searchMode) {
+                    Box (
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        TextField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            label = {
+                                Text("Søk sted")
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+
+                            //
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                weatherviewModel.settZoomPosition(searchText, context)
+                            }),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                unfocusedIndicatorColor = Color.Gray,
+                                cursorColor = MaterialTheme.colorScheme.primary
+                            ),
+                            //shape = RoundedCornerShape(12.dp)
+                        )
+                    }
+
+                }
+
+
+
 
                 // Dropdown menu
                 //Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
-                    onClick = { expanded = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp)),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color.Black,
-                        containerColor = Color.White
-                    )
-                ) {
-                    Text(text = selectedOption.replaceFirstChar {
-                        if (it.isLowerCase()) it.titlecase(
-                            Locale.getDefault()
-                        ) else it.toString()
-                    })
-                    Icon(
-                        imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = "Dropdown arrow"
-                    )
-            }
+                if (!searchMode) {
+                    OutlinedButton(
+                        onClick = { expanded = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp)),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.Black,
+                            containerColor = Color.White
+                        )
+                    ) {
+                        Text(text = selectedOption.replaceFirstChar {
+                            if (it.isLowerCase()) it.titlecase(
+                                Locale.getDefault()
+                            ) else it.toString()
+                        })
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = "Dropdown arrow"
+                        )
+                    }
+                }
+
 
 
                 //}

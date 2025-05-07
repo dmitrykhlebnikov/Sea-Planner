@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -31,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -49,6 +53,7 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
+import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
@@ -99,6 +104,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     val gribRepository by homeScreenViewModel.gribRepositoryState.collectAsState()
     var osloGribObjectList = gribRepository.osloList
     var westNorGribObjectList = gribRepository.westNorList
+    val searchMode by homeScreenViewModel.searchMode.collectAsState()
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
 
 
     // Boats:
@@ -210,9 +219,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
             GoogleMap(
                 properties = mapProperties,
                 cameraPositionState = cameraPositionState,
-                //removes the default Google Maps button to recenter the map to the user
+                //removes the default Google Maps buttons 1: recenter, 2: zoom buttons
                 uiSettings = MapUiSettings(
-                    myLocationButtonEnabled = false
+                    myLocationButtonEnabled = false,
+                    zoomControlsEnabled = false
                 ),
                 onMapClick = {
                     latLng ->
@@ -432,15 +442,24 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 ShowBoats(context = context, boats = boatsToShow)
             }
 
-            // --- Shows boats + Dropdown ---
+            // --- info + Recenter + Shows boats + Dropdown ---
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 130.dp),
+                    .fillMaxWidth(),
+                    //.padding(top = 130.dp),
                 contentAlignment = Alignment.TopEnd
             ) {
 
-                Column {
+                Column(
+                    horizontalAlignment = Alignment.End
+                ) {
+
+                    Box(
+                        modifier = Modifier
+                            //.fillMaxWidth()
+                            .height(70.dp)
+                    )
+                    showHelp()
                     //Button that recenters the map to the user
                     findUser(
                         onClick = {
@@ -457,17 +476,28 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     Button(
                         onClick = { menuExpanded = !menuExpanded },
                         shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2))
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2)),
                     ) {
 
                         Image(
                             painter = painterResource(R.drawable.sailing_boat),
                             contentDescription = "Show boat",
-                            modifier = Modifier.size(50.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                     }
-
                 }
+
+                // Custom made zoom buttons
+                if (!isLandscape){
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight(),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    customMadeZoomButtons(cameraPositionState)
+                }
+                }
+
 
                 DropdownMenu(
                     expanded = menuExpanded,
@@ -540,12 +570,40 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
             // The buttons for Markers and removing them
             Box(modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 130.dp),
+                .fillMaxWidth(),
+                //.padding(top = 130.dp),
                 contentAlignment = Alignment.TopStart) {
 
             Column {
+                /*
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp)
+                )*/
+                Button(onClick = {
+                    homeScreenViewModel.toggleSearchMode()
+                }) {
+                    if (searchMode) {
+                        Image(
+                            painter = painterResource(R.drawable.searchicon2),
+                            contentDescription = "Search icon",
+                            modifier = Modifier.size(40.dp)
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(R.drawable.searchicon),
+                            contentDescription = "Search icon",
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+
+                }
+                Spacer(modifier = Modifier.height(20.dp))
+
                 //Toggle markers
+
+
             ToggleButtonForMarker(
                 isActive = markerMode,
                 onToggle = {
@@ -555,6 +613,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 modifier = Modifier
             )
                 Spacer(modifier = Modifier.height(5.dp))
+                //Spacer(modifier = Modifier.height(5.dp))
                 //Button to remove all Markers
                 if (markers.isEmpty()) {
                     Button(
@@ -566,7 +625,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         Image(
                             painter = painterResource(R.drawable.bin),
                             contentDescription = "Kan ikke fjerne noen markers",
-                            modifier = Modifier.size(50.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                     }
                 }
@@ -580,7 +639,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         Image(
                             painter = painterResource(R.drawable.bin2),
                             contentDescription = "Fjerner alle markers",
-                            modifier = Modifier.size(50.dp)
+                            modifier = Modifier.size(40.dp)
                         )
                     }
                 }
@@ -726,14 +785,14 @@ fun ToggleButtonForMarker(
                 painter = painterResource(id = R.drawable.mapmarker),
                 contentDescription = "Can add a marker",
                 modifier = Modifier
-                    .size(50.dp)
+                    .size(40.dp)
             )
         } else {
             Image(
                 painter = painterResource(id = R.drawable.mapmarkerred),
                 contentDescription = "Can NOT add a marker",
                 modifier = Modifier
-                    .size(50.dp)
+                    .size(40.dp)
             )
         }
     }
@@ -775,12 +834,13 @@ fun findUser(
     modifier: Modifier = Modifier
 ) {
     Button(
-        onClick = onClick
+        onClick = onClick,
+        modifier = Modifier
     ) {
         Image(
             painter = painterResource(R.drawable.location),
             contentDescription = "Finner bruker på kartet",
-            modifier.size(50.dp)
+            modifier = modifier.size(40.dp),
         )
     }
 
@@ -796,7 +856,125 @@ fun CopyValuesFromButton(text: String) {
         Image(
             painter = painterResource(R.drawable.copy),
             contentDescription = "copy the values",
-            modifier = Modifier.size(50.dp)
+            modifier = Modifier.size(20.dp)
         )
+    }
+}
+
+@Composable
+fun customMadeZoomButtons(cameraPositionState: CameraPositionState) {
+    val coroutineScope = rememberCoroutineScope()
+
+    Column(
+        modifier = Modifier
+            .padding(16.dp)
+
+    ) {
+        Button(
+            onClick = {
+                coroutineScope.launch {
+                    val currentZoom = cameraPositionState.position.zoom
+                    cameraPositionState.animate(CameraUpdateFactory.zoomTo(currentZoom + 1))
+                }
+
+            }
+        ) {
+            Text("+")
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Button(
+            onClick = {
+                coroutineScope.launch {
+                    val currentZoom = cameraPositionState.position.zoom
+                    cameraPositionState.animate(CameraUpdateFactory.zoomTo(currentZoom -1))
+                }
+            }
+        ) {
+            Text("-")
+        }
+    }
+}
+
+@Composable
+fun showHelp() {
+    var showHelpDialog by remember { mutableStateOf(false) }
+
+    Button (
+        onClick = {
+            showHelpDialog = true
+        },
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent,
+            contentColor = Color.Unspecified
+        )
+    ) {
+            Image(
+                painter = painterResource(R.drawable.info),
+                contentDescription = "Help",
+                modifier = Modifier
+                    .size(60.dp)
+                    .clickable {
+                        showHelpDialog = true
+                    }
+            )
+
+
+        if (showHelpDialog) {
+            AlertDialog(
+                onDismissRequest = {showHelpDialog = false},
+                confirmButton = {
+                    Button(
+                        onClick = {showHelpDialog = false}
+                    ) {
+                        Text("Lukk")
+                    }
+                },
+                text = {
+                    Column {
+                        Row {
+                            Image(
+                             painter = painterResource(R.drawable.searchicon),
+                                contentDescription = "Searchbar",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("- Activates the searchbar")
+                        }
+                        Row {
+                            Image(
+                                painter = painterResource(R.drawable.mapmarkerred),
+                                contentDescription = "Marker",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("- toggle marker mode")
+                        }
+                        Row {
+                            Image(
+                                painter = painterResource(R.drawable.bin),
+                                contentDescription = "Bin",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("- deletes the markers")
+                        }
+                        Row {
+                            Image(
+                                painter = painterResource(R.drawable.location),
+                                contentDescription = "Recenter",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("- recenters the map to the user")
+                        }
+                        Row {
+                            Image(
+                                painter = painterResource(R.drawable.sailing_boat),
+                                contentDescription = "Boat",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text("- shows list of different boates")
+                        }
+                    }
+
+                }
+            )
+        }
     }
 }

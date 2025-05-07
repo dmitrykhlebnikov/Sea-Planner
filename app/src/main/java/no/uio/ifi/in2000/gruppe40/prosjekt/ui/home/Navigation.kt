@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
 
+import android.content.res.Configuration
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -52,40 +54,46 @@ fun AppNavigator(homeScreenViewModel: HomeScreenViewModel) {
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
-    NavigationBar {
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-        NavigationBarItem(
-            label = { Text("Vær") },
-            selected = false,
-            onClick = { navController.navigate("weather") {
-                //sikrer at skjermen ikke starter på nytt
-                launchSingleTop = true
-                restoreState = true
-            } },
-            icon = {
-                Icon(
-                    painter = painterResource(R.drawable.day_partial_cloud),
-                    contentDescription = "Weather",
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-        )
+    if (!isLandscape) {
+        NavigationBar {
 
-        NavigationBarItem(
-            label = { Text("Home") },
-            selected = false,
-            onClick = { navController.navigate("home") {
-                launchSingleTop = true
-                restoreState = true
-            } },
-            icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") }
-        )
+            NavigationBarItem(
+                label = { Text("Vær") },
+                selected = false,
+                onClick = { navController.navigate("weather") {
+                    //sikrer at skjermen ikke starter på nytt
+                    launchSingleTop = true
+                    restoreState = true
+                } },
+                icon = {
+                    Icon(
+                        painter = painterResource(R.drawable.day_partial_cloud),
+                        contentDescription = "Weather",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            )
 
-        NavigationBarItem(
-            label = { Text("Varsler") },
-            selected = false,
-            onClick = { navController.navigate("notifications") },
-            icon = { Icon(Icons.Outlined.Notifications, contentDescription = "Varsler") }
-        )
+            NavigationBarItem(
+                label = { Text("Home") },
+                selected = false,
+                onClick = { navController.navigate("home") {
+                    launchSingleTop = true
+                    restoreState = true
+                } },
+                icon = { Icon(Icons.Outlined.Home, contentDescription = "Home") }
+            )
+
+            NavigationBarItem(
+                label = { Text("Varsler") },
+                selected = false,
+                onClick = { navController.navigate("notifications") },
+                icon = { Icon(Icons.Outlined.Notifications, contentDescription = "Varsler") }
+            )
+        }
     }
+
 }
