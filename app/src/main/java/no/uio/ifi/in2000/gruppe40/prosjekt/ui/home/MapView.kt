@@ -29,11 +29,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -107,7 +107,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
+    var boatMenuExpanded by  remember { mutableStateOf(false) }
 
 
     // Boats:
@@ -119,7 +119,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     val commercialBoats by boatViewModel.commercialBoats.collectAsState()
     val medicalBoats    by boatViewModel.medicalBoats.collectAsState()
     val divingBoats     by boatViewModel.divingBoats.collectAsState()
-
+    
 
 
     val initialZoomPosition by viewModel.initialZoomPosition.collectAsState()
@@ -185,15 +185,17 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
         }
     }
 
-    var menuExpanded     by remember { mutableStateOf(false) }
-    var showAll          by remember { mutableStateOf(false) }
-    var showFishing      by remember { mutableStateOf(false) }
-    var showTowing       by remember { mutableStateOf(false) }
-    var showSailing      by remember { mutableStateOf(false) }
-    var showEnforcement  by remember { mutableStateOf(false) }
-    var showCommercial   by remember { mutableStateOf(false) }
-    var showMedical      by remember { mutableStateOf(false) }
-    var showDiving       by remember { mutableStateOf(false) }
+
+    var menuExpanded     by rememberSaveable { mutableStateOf(false) }
+    var showAll          by rememberSaveable { mutableStateOf(false) }
+    var showFishing      by rememberSaveable { mutableStateOf(false) }
+    var showTowing       by rememberSaveable { mutableStateOf(false) }
+    var showSailing      by rememberSaveable { mutableStateOf(false) }
+    var showEnforcement  by rememberSaveable { mutableStateOf(false) }
+    var showCommercial   by rememberSaveable { mutableStateOf(false) }
+    var showMedical      by rememberSaveable { mutableStateOf(false) }
+    var showDiving       by rememberSaveable { mutableStateOf(false) }
+
 
     val boatsToShow = when {
         showAll -> allBoats
@@ -476,7 +478,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Button(
-                        onClick = { menuExpanded = !menuExpanded },
+                        onClick = { boatMenuExpanded = !boatMenuExpanded },
                         shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2)),
                     ) {
@@ -500,38 +502,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
                 }
 
-
                 DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
+                    expanded = boatMenuExpanded,
+                    onDismissRequest = { boatMenuExpanded = false },
                     modifier = Modifier
                         .width(300.dp)
                         .background(Color.White, RoundedCornerShape(8.dp))
                 ) {
-                    @Composable
-                    fun FilterRow(
-                        label: String,
-                        imageResId: Int,
-                        checked: Boolean,
-                        onToggle: (Boolean) -> Unit
-
-                    ) {
-                        DropdownMenuItem(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(checked = checked, onCheckedChange = null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(label)
-                                    Image(
-                                        painter = painterResource(id =imageResId),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(30.dp)
-                                    )
-                                }
-                            },
-                            onClick = { onToggle(!checked) }
-                        )
-                    }
 
                     FilterRow("Vis alle båter", imageResId = R.drawable.towingboaticon, showAll) {
                         showAll = it
@@ -979,4 +956,29 @@ fun showHelp() {
             )
         }
     }
+}
+
+@Composable
+fun FilterRow(
+    label: String,
+    imageResId: Int,
+    checked: Boolean,
+    onToggle: (Boolean) -> Unit,
+
+) {
+    DropdownMenuItem(
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = checked, onCheckedChange = null)
+                Spacer(Modifier.width(8.dp))
+                Text(label)
+                Image(
+                    painter = painterResource(id =imageResId),
+                    contentDescription = null,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+        },
+        onClick = { onToggle(!checked) }
+    )
 }

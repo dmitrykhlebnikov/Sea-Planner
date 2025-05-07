@@ -64,7 +64,6 @@ fun BottomNavigationBar(navController: NavHostController) {
                 label = { Text("Vær") },
                 selected = false,
                 onClick = { navController.navigate("weather") {
-                    //sikrer at skjermen ikke starter på nytt
                     launchSingleTop = true
                     restoreState = true
                 } },
