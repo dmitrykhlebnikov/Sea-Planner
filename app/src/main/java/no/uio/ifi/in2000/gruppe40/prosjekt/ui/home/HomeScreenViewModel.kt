@@ -19,7 +19,7 @@ class HomeScreenViewModel : ViewModel() {
     var lowerValue = mutableStateOf(0f)
         private set
 
-    var upperValue = mutableStateOf(100f)
+    var upperValue = mutableStateOf(10f)
         private set
 
     fun updateRange(lower: Float, upper: Float) {

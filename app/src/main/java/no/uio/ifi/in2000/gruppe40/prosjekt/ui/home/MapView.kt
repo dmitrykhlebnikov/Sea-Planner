@@ -276,9 +276,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
-                                osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
+                            val precipation = osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon)
+                            if (precipation > 0 && precipation < 100) {
                                 PrecipationHeatMap(osloWind, todayDateAndTime, lat, lon)
+                                if (precipation > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -289,9 +292,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            if (westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            val precipation = westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon)
+                            if (precipation > 0 && precipation < 100) {
                                 PrecipationHeatMap(westNorWind, todayDateAndTime, lat, lon)
+                                if (precipation > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -309,9 +315,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            val waves = osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon)
+                            if (waves > 0 && waves < 100) {
                                 WavesHeatMap(osloWaves, todayDateAndTime, lat, lon)
+                                if (waves > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -322,9 +331,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            if (westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            val waves = westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon)
+                            if (waves > 0 && waves < 100) {
                                 WavesHeatMap(westNorWaves, todayDateAndTime, lat, lon)
+                                if (waves > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
 
                             lon += coordinateStep
@@ -344,9 +356,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
-                                osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
+                            val wind = osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon)
+                            if (wind > lowerGribValue && wind < higherGribValue) {
                                 WindArrow(context ,osloWind, todayDateAndTime, lat, lon)
+                                if (wind > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -358,9 +373,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            if (westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
-                                westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
+                            val wind = westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon)
+                            if (wind > 0 && wind < 30) {
                                 WindArrow(context, westNorWind, todayDateAndTime, lat, lon)
+                                if (wind > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -382,6 +400,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             val speed = osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon)
                             if (speed > 0 && speed < 100) {
                                 WaterArrow(context ,osloCurrent, todayDateAndTime, lat, lon)
+                                if (speed > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }
@@ -392,9 +413,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            if (westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) > -2 &&
-                                westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) < 15) {
+                            val speed = westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon)
+                            if (speed > -2 && speed < 15) {
                                 WaterArrow(context ,westNorCurrent, todayDateAndTime, lat, lon)
+                                if (speed > higherGribValue) {
+                                    DangerZone(lat, lon)
+                                }
                             }
                             lon += coordinateStep
                         }

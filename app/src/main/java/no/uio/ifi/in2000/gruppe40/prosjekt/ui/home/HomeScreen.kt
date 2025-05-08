@@ -248,7 +248,7 @@ fun GribRangeSlider(
                 upperValue.value = range.endInclusive
                 // Optionally, you can also notify changes or do other logic here
             },
-            valueRange = 0f..100f,
+            valueRange = 0f..10f,
             onValueChangeFinished = {
                 // Here you could handle any finalization or updates you need
             },
