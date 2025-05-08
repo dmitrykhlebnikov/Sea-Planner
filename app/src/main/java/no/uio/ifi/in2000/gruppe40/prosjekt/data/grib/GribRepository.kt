@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.data.grib
 
+import android.util.Log
 import io.ktor.http.content.NullBody
 import mt.edu.um.cf2.jgribx.GribFile
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
@@ -13,16 +14,21 @@ class GribRepository {
     var westNorList: List<Any> = emptyList()
 
     suspend fun createRepository() {
-        val osloCurrent = Current(pullGribFromApiRetrofit(ApiEnum.OsloCurrent))
-        val osloWind = Wind(pullGribFromApiRetrofit(ApiEnum.OsloWeather))
-        val osloWaves = Waves(pullGribFromApiRetrofit(ApiEnum.OsloWaves))
+        try {
+            val osloCurrent = Current(pullGribFromApiRetrofit(ApiEnum.OsloCurrent))
+            val osloWind = Wind(pullGribFromApiRetrofit(ApiEnum.OsloWeather))
+            val osloWaves = Waves(pullGribFromApiRetrofit(ApiEnum.OsloWaves))
 
-        osloList = listOf(osloCurrent, osloWind, osloWaves)
+            osloList = listOf(osloCurrent, osloWind, osloWaves)
 
-        val westNorCurrent = Current(pullGribFromApiRetrofit(ApiEnum.WestCurrent))
-        val westNorWeather = Wind(pullGribFromApiRetrofit(ApiEnum.WestWeather))
-        val westNorWaves = Waves(pullGribFromApiRetrofit(ApiEnum.WestWaves))
+            val westNorCurrent = Current(pullGribFromApiRetrofit(ApiEnum.WestCurrent))
+            val westNorWeather = Wind(pullGribFromApiRetrofit(ApiEnum.WestWeather))
+            val westNorWaves = Waves(pullGribFromApiRetrofit(ApiEnum.WestWaves))
 
-        westNorList = listOf(westNorCurrent, westNorWeather, westNorWaves)
+            westNorList = listOf(westNorCurrent, westNorWeather, westNorWaves)
+        } catch (e: Exception) {
+            Log.e("Grib", "GribRepository could not be created")
+        }
+
     }
 }
