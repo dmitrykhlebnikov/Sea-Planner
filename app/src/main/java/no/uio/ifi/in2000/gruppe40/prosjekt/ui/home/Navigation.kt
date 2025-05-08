@@ -93,7 +93,7 @@ fun BottomNavigationBar(navController: NavHostController) {
             )
 
             NavigationBarItem(
-                label = { Text("Home") },
+                label = { Text("Hjem") },
                 selected = false,
                 onClick = { navController.navigate("home") {
                     popUpTo(navController.graph.startDestinationId) {
