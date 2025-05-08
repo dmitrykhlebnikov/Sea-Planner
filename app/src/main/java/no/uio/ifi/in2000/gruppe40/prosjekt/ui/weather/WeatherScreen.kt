@@ -90,7 +90,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     ) {
         if (!isLandscape) {
             Text(
-                "Forecast",
+                "Værvarsel",
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
                     .padding(10.dp)
@@ -200,7 +200,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("Hourly forecast", fontWeight = FontWeight.Bold)
+                            Text("Time-for-time værvarsel", fontWeight = FontWeight.Bold)
                             Divider()
                             Text("${selectedDay}", fontWeight = FontWeight.Bold)
                         }
@@ -289,7 +289,7 @@ fun WeatherCard(
                         contentDescription = symbolCode,
                         modifier = Modifier.size(100.dp)
                     )
-                    Text(text = replaceUnderline(symbolCode),
+                    Text(text = changeLanguage(symbolCode),
                         modifier = Modifier
                             .align(Alignment.CenterHorizontally))
                 }
@@ -372,7 +372,7 @@ fun HourlyForecastCard(
                         contentDescription = symbolCode,
                         modifier = Modifier.size(100.dp)
                     )
-                    Text(text = replaceUnderline(symbolCode),
+                    Text(text = changeLanguage(symbolCode),
                         modifier = Modifier.padding(20.dp))
                 }
             }
@@ -391,8 +391,107 @@ fun rotatableWindArrow(direction: Double) {
     )
 }
 
-fun replaceUnderline(symbolCode: String): String {
-    return symbolCode.replace("_", " ")
+fun changeLanguage(symbolCode: String): String {
+    val word = when (symbolCode) {
+        //clear-sky
+        "clearsky_day" -> "klarvær dag"
+        "clearsky_night" -> "klarvær natt"
+
+        //fair
+        "fair_day" -> "pent vær dag"
+        "fair_night" -> "pent vær natt"
+
+        //partlycloudy
+        "partlycloudy_day" -> "delvis skyet dag"
+        "partlycloudy_night" -> "delvis skyet natt"
+
+        //fog
+        "fog" -> "tåke"
+
+        //cloudy
+        "cloudy" -> "overskyet"
+
+        //rain
+        "lightrain" -> "lett regn"
+        "rain" -> "regn"
+        "heavyrain" -> "kraftig regn"
+
+        //sleet
+        "lightsleet" -> "lett sludd"
+        "sleet" -> "sludd"
+        "heavysleet" -> "kraftig sludd"
+
+        //snow
+        "lightsnow" -> "lett snø"
+        "snow" -> "snø"
+        "heavysnow" -> "kraftig snø"
+
+        //rain-shower
+        "lightrainshowers_day" -> "lette regnbyger dag"
+        "lightrainshowers_night" -> "lette regnbyger natt"
+        "rainshowers_day" -> "regnbyger dag"
+        "rainshowers_night" -> "regnbyger natt"
+        "heavyrainshowers_day" -> "kraftige regnbyger dag"
+        "heavyrainshowers_night" -> "kraftige regnbyger natt"
+
+        //sleet-shower
+        "lightsleetshowers_day" -> "lette sluddbyger dag"
+        "lightsleetshowers_night" -> "lette sluddbyger natt"
+        "sleetshowers_day" -> "sluddbyger dag"
+        "sleetshowers_night" -> "sluddbyger natt"
+        "heavysleetshowers_day" -> "kraftige sluddbyger dag"
+        "heavysleetshowers_night" -> "kraftige sluddbyger natt"
+
+        //snow-shower
+        "lightsnowshowers_day" -> "lette snøbyger dag"
+        "lightsnowshowers_night" -> "lette snøbyger natt"
+        "snowshowers_day" -> "snøbyger dag"
+        "snowshowers_night" -> "snøbyger natt"
+        "heavysnowshowers_day" -> "kraftige snøbyger dag"
+        "heavysnowshowers_night" -> "kraftige snøbyger natt"
+
+        //rain shower + thunder
+        "lightrainshowersandthunder_day" -> "lette regnbyger med torden dag"
+        "lightrainshowersandthunder_night" -> "lette regnbyger med torden natt"
+        "rainshowersandthunder_day" -> "regnbyger med torden dag"
+        "rainshowersandthunder_night" -> "regnbyger med torden natt"
+        "heavyrainshowersandthunder_day" -> "kraftige regnbyger med torden dag"
+        "heavyrainshowersandthunder_night" -> "kraftige regnbyger med torden natt"
+
+        //sleet + shower + thunder
+        "lightssleetshowersandthunder_day" -> "lette sluddbyger med torden dag"
+        "lightssleetshowersandthunder_night" -> "lette sluddbyger med torden natt"
+        "sleetshowersandthunder_day" -> "sluddbyger med torden dag"
+        "sleetshowersandthunder_night" -> "sluddbyger med torden natt"
+        "heavysleetshowersandthunder_day" -> "kraftige sluddbyger med torden dag"
+        "heavysleetshowersandthunder_night" -> "kraftige sluddbyger med torden natt"
+
+        // snow + shower + thunder
+        "lightsnowshowersandthunder_day" -> "lette snøbyger med torden dag"
+        "lightsnowshowersandthunder_night" -> "lette snøbyger med torden natt"
+        "snowshowersandthunder_day" -> "snøbyger med torden dag"
+        "snowshowersandthunder_night" -> "snøbyger med torden natt"
+        "heavysnowshowersandthunder_day" -> "kraftige snøbyger med torden dag"
+        "heavysnowshowersandthunder_night" -> "kraftige snøbyger med torden natt"
+
+        //rain + thunder
+        "lightrainandthunder" -> "lett regn med torden"
+        "rainandthunder" -> "regn med torden"
+        "heavyrainandthunder" -> "kraftig regn med torden"
+
+        //sleet + thunder
+        "lightsleetandthunder" -> "lett sludd med torden"
+        "sleetandthunder" -> "sludd med torden"
+        "heavysleetandthunder" -> "kraftig sludd med torden"
+
+        //snow + thunder
+        "lightsnowandthunder" -> "lett snø med torden"
+        "snowandthunder" -> "snø med torden"
+        "heavysnowandthunder" -> "kraftig snø med torden"
+
+        else -> "ukjent vær"
+    }
+    return word
 }
 
 
