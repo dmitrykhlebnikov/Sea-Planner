@@ -14,6 +14,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -27,6 +29,7 @@ import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.LoadingScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationScreen2
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
@@ -39,7 +42,11 @@ fun AppNavigator() {
     val weatherviewModel: WeatherViewModel = viewModel()
     val saveableStateHolder = rememberSaveableStateHolder()
     val homeScreenViewModel: HomeScreenViewModel = viewModel()
+    val isLoading by homeScreenViewModel.isLoading.collectAsState()
 
+    if (isLoading) {
+        LoadingScreen()
+    } else {
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
     ) { innerPadding ->
@@ -51,10 +58,11 @@ fun AppNavigator() {
 
             composable("home") {
                 saveableStateHolder.SaveableStateProvider("home") {
-                    HomeScreen(weatherviewModel, homeScreenViewModel) }
+                    HomeScreen(weatherviewModel, homeScreenViewModel)
                 }
+            }
 
-            composable("notifications") {NotificationScreen2()}
+            composable("notifications") { NotificationScreen2() }
             composable("weather") {
                 saveableStateHolder.SaveableStateProvider("weather") {
                     WeatherScreen(weatherviewModel)
@@ -63,12 +71,16 @@ fun AppNavigator() {
             }
         }
     }
+
+    }
 }
 
 @Composable
 fun BottomNavigationBar(navController: NavHostController) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    //val homeScreenViewModel: HomeScreenViewModel = viewModel()
+    //val isLoading by homeScreenViewModel.isLoading.collectAsState()
 
     if (!isLandscape) {
         NavigationBar {
@@ -95,7 +107,10 @@ fun BottomNavigationBar(navController: NavHostController) {
             NavigationBarItem(
                 label = { Text("Hjem") },
                 selected = false,
-                onClick = { navController.navigate("home") {
+                onClick = {
+                    //homeScreenViewModel.navigateLoading(navController, "home")
+                    navController.navigate("home")
+                    {
                     popUpTo(navController.graph.startDestinationId) {
                         saveState = true
                     }

@@ -60,9 +60,9 @@ class BoatViewModel : ViewModel() {
                 _divingBoats.value = repository.getDivingBoats()
                 _medicalBoats.value = repository.getMedicalBoats()
 
-                /*_allBoats.value.forEach {
+                _allBoats.value.forEach {
                     Log.d("BoatDebug", "Båt: ${it.name} (${it.latitude}, ${it.longitude})")
-                }*/
+                }
             } catch (e: Exception) {
                 Log.e("BoatViewModel", "Exception at loading boats: ${e.message}", e)
             } finally {
