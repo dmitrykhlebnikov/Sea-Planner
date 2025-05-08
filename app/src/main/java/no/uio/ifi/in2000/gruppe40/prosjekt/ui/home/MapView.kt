@@ -27,6 +27,7 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -267,6 +268,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     var osloWind = osloGribObjectList.get(1) as Wind
                     var westNorWind = westNorGribObjectList.get(1) as Wind
 
+                    val lowerValue = remember { mutableStateOf(0f) }  // Initial lower value
+                    val upperValue = remember { mutableStateOf(100f) } // Initial upper value
+
+                    //GribRangeSlider(lowerValue = lowerValue, upperValue = upperValue)
+
+
                     var lat = 58.9
 
                     while (lat <= 60.0) {
@@ -367,14 +374,16 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 if (viewModel.selectedOption == "strøm") {
                     var osloCurrent = osloGribObjectList.get(0) as Current
                     var westNorCurrent = westNorGribObjectList.get(0) as Current
+
                     var lat = 58.9
                     coordinateStep = 0.30
+
 
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) > -2 &&
-                                osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon) < 15) {
+                            val speed = osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon)
+                            if (speed > 0 && speed < 100) {
                                 WaterArrow(context ,osloCurrent, todayDateAndTime, lat, lon)
                             }
                             lon += coordinateStep
@@ -981,4 +990,31 @@ fun FilterRow(
         },
         onClick = { onToggle(!checked) }
     )
+}
+
+@Composable
+fun GribRangeSlider(
+    lowerValue: MutableState<Float>,
+    upperValue: MutableState<Float>
+) {
+    // Define the slider position range based on the mutable states
+    val sliderPosition = remember { lowerValue.value..upperValue.value }
+
+    Column {
+        RangeSlider(
+            value = sliderPosition,
+            steps = 5,
+            onValueChange = { range ->
+                lowerValue.value = range.start
+                upperValue.value = range.endInclusive
+                // Optionally, you can also notify changes or do other logic here
+            },
+            valueRange = 0f..100f,
+            onValueChangeFinished = {
+                // Here you could handle any finalization or updates you need
+            },
+        )
+
+        Text(text = "Lower value: ${lowerValue.value}, Upper value: ${upperValue.value}")
+    }
 }
