@@ -44,6 +44,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 import android.content.res.Configuration
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.unit.sp
@@ -62,6 +63,9 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val savableStateHolder = rememberSaveableStateHolder()
+
+    val lowerGribValue = homeScreenViewModel.lowerValue
+    val higherGribValue = homeScreenViewModel.upperValue
 
     Column(
         modifier = Modifier
@@ -180,12 +184,13 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                             imageVector = Icons.Default.ArrowDropDown,
                             contentDescription = "Dropdown arrow"
                         )
+
+                        GribRangeSlider(lowerGribValue, higherGribValue)
+
                     }
                 }
 
 
-
-                //}
 
                 DropdownMenu(
                     expanded = expanded,
@@ -226,4 +231,29 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     }
 }
 
+@Composable
+fun GribRangeSlider(
+    lowerValue: MutableState<Float>,
+    upperValue: MutableState<Float>
+) {
+    // Define the slider position range based on the mutable states
+    val sliderPosition = remember { lowerValue.value..upperValue.value }
 
+    Column {
+        RangeSlider(
+            value = sliderPosition,
+            steps = 5,
+            onValueChange = { range ->
+                lowerValue.value = range.start
+                upperValue.value = range.endInclusive
+                // Optionally, you can also notify changes or do other logic here
+            },
+            valueRange = 0f..100f,
+            onValueChangeFinished = {
+                // Here you could handle any finalization or updates you need
+            },
+        )
+
+        Text(text = "Lower value: ${lowerValue.value}, Upper value: ${upperValue.value}")
+    }
+}

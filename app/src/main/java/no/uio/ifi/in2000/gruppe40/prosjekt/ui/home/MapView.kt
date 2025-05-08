@@ -263,24 +263,21 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 val todayDateAndTime: Calendar = Calendar.getInstance()
                 var coordinateStep = 0.10
 
+                val lowerGribValue = homeScreenViewModel.lowerValue.value
+                val higherGribValue = homeScreenViewModel.upperValue.value
+
                 // Draw heatmaps for rain and wave height
                 if (viewModel.selectedOption == "nedbør") {
-                    var osloWind = osloGribObjectList.get(1) as Wind
-                    var westNorWind = westNorGribObjectList.get(1) as Wind
-
-                    val lowerValue = remember { mutableStateOf(0f) }  // Initial lower value
-                    val upperValue = remember { mutableStateOf(100f) } // Initial upper value
-
-                    //GribRangeSlider(lowerValue = lowerValue, upperValue = upperValue)
-
+                    val osloWind = osloGribObjectList[1] as Wind
+                    val westNorWind = westNorGribObjectList[1] as Wind
 
                     var lat = 58.9
 
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            if (osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
+                                osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
                                 PrecipationHeatMap(osloWind, todayDateAndTime, lat, lon)
                             }
                             lon += coordinateStep
@@ -347,8 +344,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            if (osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            if (osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
+                                osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
                                 WindArrow(context ,osloWind, todayDateAndTime, lat, lon)
                             }
                             lon += coordinateStep
@@ -361,8 +358,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            if (westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > 0 &&
-                                westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < 100) {
+                            if (westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) > lowerGribValue &&
+                                westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon) < higherGribValue) {
                                 WindArrow(context, westNorWind, todayDateAndTime, lat, lon)
                             }
                             lon += coordinateStep
@@ -990,31 +987,4 @@ fun FilterRow(
         },
         onClick = { onToggle(!checked) }
     )
-}
-
-@Composable
-fun GribRangeSlider(
-    lowerValue: MutableState<Float>,
-    upperValue: MutableState<Float>
-) {
-    // Define the slider position range based on the mutable states
-    val sliderPosition = remember { lowerValue.value..upperValue.value }
-
-    Column {
-        RangeSlider(
-            value = sliderPosition,
-            steps = 5,
-            onValueChange = { range ->
-                lowerValue.value = range.start
-                upperValue.value = range.endInclusive
-                // Optionally, you can also notify changes or do other logic here
-            },
-            valueRange = 0f..100f,
-            onValueChangeFinished = {
-                // Here you could handle any finalization or updates you need
-            },
-        )
-
-        Text(text = "Lower value: ${lowerValue.value}, Upper value: ${upperValue.value}")
-    }
 }
