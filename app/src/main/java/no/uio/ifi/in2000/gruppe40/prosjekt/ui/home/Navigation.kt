@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -33,9 +34,11 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun AppNavigator(homeScreenViewModel: HomeScreenViewModel) {
+fun AppNavigator() {
     val navController = rememberNavController()
     val weatherviewModel: WeatherViewModel = viewModel()
+    val saveableStateHolder = rememberSaveableStateHolder()
+    val homeScreenViewModel: HomeScreenViewModel = viewModel()
 
     Scaffold(
         bottomBar = { BottomNavigationBar(navController) }
@@ -45,9 +48,19 @@ fun AppNavigator(homeScreenViewModel: HomeScreenViewModel) {
             startDestination = "home",
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable("home") { HomeScreen(weatherviewModel, homeScreenViewModel) }
+
+            composable("home") {
+                saveableStateHolder.SaveableStateProvider("home") {
+                    HomeScreen(weatherviewModel, homeScreenViewModel) }
+                }
+
             composable("notifications") {NotificationScreen2()}
-            composable("weather") { WeatherScreen(weatherviewModel) }
+            composable("weather") {
+                saveableStateHolder.SaveableStateProvider("weather") {
+                    WeatherScreen(weatherviewModel)
+                }
+
+            }
         }
     }
 }
@@ -64,6 +77,9 @@ fun BottomNavigationBar(navController: NavHostController) {
                 label = { Text("Vær") },
                 selected = false,
                 onClick = { navController.navigate("weather") {
+                    popUpTo(navController.graph.startDestinationId) {
+                        saveState = true
+                    }
                     launchSingleTop = true
                     restoreState = true
                 } },
@@ -80,6 +96,9 @@ fun BottomNavigationBar(navController: NavHostController) {
                 label = { Text("Home") },
                 selected = false,
                 onClick = { navController.navigate("home") {
+                    popUpTo(navController.graph.startDestinationId) {
+                        saveState = true
+                    }
                     launchSingleTop = true
                     restoreState = true
                 } },
@@ -89,7 +108,12 @@ fun BottomNavigationBar(navController: NavHostController) {
             NavigationBarItem(
                 label = { Text("Varsler") },
                 selected = false,
-                onClick = { navController.navigate("notifications") },
+                onClick = { navController.navigate("notifications") {
+                    popUpTo(navController.graph.startDestinationId) {
+                        saveState = true
+                    }
+                }
+                          },
                 icon = { Icon(Icons.Outlined.Notifications, contentDescription = "Varsler") }
             )
         }

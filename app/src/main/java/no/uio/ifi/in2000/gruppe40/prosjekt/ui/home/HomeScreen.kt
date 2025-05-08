@@ -45,6 +45,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 import android.content.res.Configuration
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,6 +61,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
+    val savableStateHolder = rememberSaveableStateHolder()
 
     Column(
         modifier = Modifier
@@ -97,8 +99,10 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                 //.clip(RoundedCornerShape(12.dp))
                 //.background(Color.White)
         ) {
+            savableStateHolder.SaveableStateProvider(key = "MapView") {
+                MapView(weatherviewModel, homeScreenViewModel)
+            }
 
-            MapView(weatherviewModel, homeScreenViewModel)
 
             Row(
                 Modifier
