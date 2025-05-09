@@ -64,7 +64,6 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val savableStateHolder = rememberSaveableStateHolder()
 
-    val lowerGribValue = homeScreenViewModel.lowerValue
     val higherGribValue = homeScreenViewModel.upperValue
 
     Column(
@@ -185,7 +184,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                             contentDescription = "Dropdown arrow"
                         )
 
-                        GribRangeSlider(lowerGribValue, higherGribValue)
+                        GribRangeSlider(higherGribValue, homeScreenViewModel.maxSliderValue)
 
                     }
                 }
@@ -233,27 +232,19 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
 
 @Composable
 fun GribRangeSlider(
-    lowerValue: MutableState<Float>,
-    upperValue: MutableState<Float>
+    sliderValue: MutableState<Float>,
+    maxAllowedValue: MutableState<Float>
 ) {
-    // Define the slider position range based on the mutable states
-    val sliderPosition = remember { lowerValue.value..upperValue.value }
-
     Column {
-        RangeSlider(
-            value = sliderPosition,
-            steps = 5,
-            onValueChange = { range ->
-                lowerValue.value = range.start
-                upperValue.value = range.endInclusive
-                // Optionally, you can also notify changes or do other logic here
+        Slider(
+            value = sliderValue.value,
+            onValueChange = { newValue ->
+                sliderValue.value = newValue
             },
-            valueRange = 0f..10f,
-            onValueChangeFinished = {
-                // Here you could handle any finalization or updates you need
-            },
+            valueRange = 0f..maxAllowedValue.value,
+            steps = 10
         )
 
-        Text(text = "Lower value: ${lowerValue.value}, Upper value: ${upperValue.value}")
+        Text(text = "Slider value: ${sliderValue.value}")
     }
 }

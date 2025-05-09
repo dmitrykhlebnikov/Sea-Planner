@@ -47,7 +47,7 @@ fun WindArrow(context: Context ,wind: Wind, todayDateAndTime: Calendar,latitude:
 fun WavesHeatMap(waves: Waves, todayDateAndTime: Calendar,latitude: Double, longitude: Double ) {
     val waveheight = waves.getWaveHeight(todayDateAndTime,"TGL", latitude, longitude)
 
-    val size = 0.10
+    val size = 0.30
     val halfSize = size / 2
 
     val polygonPoints = listOf(
@@ -61,7 +61,7 @@ fun WavesHeatMap(waves: Waves, todayDateAndTime: Calendar,latitude: Double, long
 
     Polygon(
         points = polygonPoints,
-        fillColor = getColorForValue(waveheight,10 , 0),
+        fillColor = getColorForValue(waveheight, 2, 0),
         strokeColor = Color.Transparent
     )
 
@@ -69,7 +69,7 @@ fun WavesHeatMap(waves: Waves, todayDateAndTime: Calendar,latitude: Double, long
 
 @Composable
 fun DangerZone(latitude: Double, longitude: Double) {
-    val size = 0.10
+    val size = 0.30
     val halfSize = size / 2
 
     val polygonPoints = listOf(
@@ -91,7 +91,7 @@ fun DangerZone(latitude: Double, longitude: Double) {
 fun PrecipationHeatMap(wind: Wind, todayDateAndTime: Calendar,latitude: Double, longitude: Double ) {
     val totalprecipation = wind.getTotalPrecipitation(todayDateAndTime,"TGL", latitude, longitude)
 
-    val size = 0.10
+    val size = 0.30
     val halfSize = size / 2
 
     val polygonPoints = listOf(
@@ -113,33 +113,11 @@ fun getColorForValue(value: Double, maxValue: Int, minValue: Int): Color {
     // Normalize to 0–1 range
     val normalized = ((value - minValue) / (maxValue - minValue)).coerceIn(0.0, 1.0)
 
-    val red: Int
-    val green: Int
-    val blue: Int
-
-    when {
-        normalized < 0.33 -> {
-            // Blue to Green
-            val ratio = normalized / 0.33
-            red = 0
-            green = (255 * ratio).toInt()
-            blue = 255 - green
-        }
-        normalized < 0.66 -> {
-            // Green to Yellow
-            val ratio = (normalized - 0.33) / 0.33
-            red = (255 * ratio).toInt()
-            green = 255
-            blue = 0
-        }
-        else -> {
-            // Yellow to Red
-            val ratio = (normalized - 0.66) / 0.34
-            red = 255
-            green = (255 * (1 - ratio)).toInt()
-            blue = 0
-        }
-    }
+    // Light blue: RGB(173, 216, 230)
+    // Dark blue:  RGB(0, 0, 139)
+    val red = (173 * (1 - normalized)).toInt()
+    val green = (216 * (1 - normalized)).toInt()
+    val blue = (230 * (1 - normalized) + 139 * normalized).toInt()
 
     return Color(160, red, green, blue)
 }
