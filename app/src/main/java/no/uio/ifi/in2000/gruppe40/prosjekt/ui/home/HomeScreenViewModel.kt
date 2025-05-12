@@ -55,6 +55,7 @@ class HomeScreenViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
+            _isLoading.value = true
             try {
                 val gribRepository = GribRepository()
                 gribRepository.createRepository()
