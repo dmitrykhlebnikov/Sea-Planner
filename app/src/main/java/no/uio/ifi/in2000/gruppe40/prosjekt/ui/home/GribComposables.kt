@@ -68,6 +68,26 @@ fun WavesHeatMap(waves: Waves, todayDateAndTime: Calendar,latitude: Double, long
 }
 
 @Composable
+fun DangerZone(latitude: Double, longitude: Double) {
+    val size = 0.10
+    val halfSize = size / 2
+
+    val polygonPoints = listOf(
+        LatLng(latitude - halfSize, longitude - halfSize), // Bottom-left
+        LatLng(latitude - halfSize, longitude + halfSize), // Bottom-right
+        LatLng(latitude + halfSize, longitude + halfSize), // Top-right
+        LatLng(latitude + halfSize, longitude - halfSize), // Top-left
+        LatLng(latitude - halfSize, longitude - halfSize)  // Closing
+    )
+
+    Polygon(
+        points = polygonPoints,
+        fillColor = Color(0x80FFA500),
+        strokeColor = Color.Transparent
+    )
+}
+
+@Composable
 fun PrecipationHeatMap(wind: Wind, todayDateAndTime: Calendar,latitude: Double, longitude: Double ) {
     val totalprecipation = wind.getTotalPrecipitation(todayDateAndTime,"TGL", latitude, longitude)
 

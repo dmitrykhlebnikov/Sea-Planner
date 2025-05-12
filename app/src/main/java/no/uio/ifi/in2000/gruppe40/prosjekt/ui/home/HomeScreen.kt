@@ -45,6 +45,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 import android.content.res.Configuration
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.unit.sp
@@ -86,168 +87,196 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
         LoadingScreen()
     } else {
 
-        Column(
+    val lowerGribValue = homeScreenViewModel.lowerValue
+    val higherGribValue = homeScreenViewModel.upperValue
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            //.padding(10.dp)
+            .background(MaterialTheme.colorScheme.background),
+        //verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (!isLandscape) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "SEA PLANNER",
+                    //style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Image(
+                    painter = painterResource(id = R.drawable.fishing), // your app icon
+                    contentDescription = "Boat icon",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+
+        // Styled Search Field
+
+        Box(
             modifier = Modifier
-                .fillMaxSize()
-                //.padding(10.dp)
-                .background(MaterialTheme.colorScheme.background),
-            //verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                //.clip(RoundedCornerShape(12.dp))
+                //.background(Color.White)
         ) {
-            if (!isLandscape) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "SEA PLANNER",
-                        //style = MaterialTheme.typography.headlineSmall,
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Image(
-                        painter = painterResource(id = R.drawable.fishing), // your app icon
-                        contentDescription = "Boat icon",
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
+            savableStateHolder.SaveableStateProvider(key = "MapView") {
+                MapView(weatherviewModel, homeScreenViewModel)
             }
 
 
-            // Styled Search Field
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                //.clip(RoundedCornerShape(12.dp))
-                //.background(Color.White)
+            Row(
+                Modifier
+                    .fillMaxWidth(),
             ) {
-                savableStateHolder.SaveableStateProvider(key = "MapView") {
-                    MapView(weatherviewModel, homeScreenViewModel)
-                }
+                Box(
+                    Modifier.fillMaxWidth(0.3f)
+                )
 
-
-                Row(
-                    Modifier
-                        .fillMaxWidth(),
-                ) {
-                    Box(
-                        Modifier.fillMaxWidth(0.3f)
-                    )
-
-                    //Button(onClick = {
-                    //    searchMode = !searchMode
-                    //}) {
+                //Button(onClick = {
+                //    searchMode = !searchMode
+                //}) {
                     /*
                     Image(
                         painter = painterResource(R.drawable.searchicon),
                         contentDescription = "Search icon",
                         modifier = Modifier.size(30.dp)
                     )*/
-                    //}
+                //}
 
-                    if (searchMode) {
-                        Box (
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            contentAlignment = Alignment.TopCenter
-                        ) {
-                            TextField(
-                                value = searchText,
-                                onValueChange = { searchText = it },
-                                label = {
-                                    Text("Søk sted")
-                                },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-
-                                //
-                                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = {
-                                    weatherviewModel.settZoomPosition(searchText, context)
-                                }),
-                                colors = TextFieldDefaults.colors(
-                                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedIndicatorColor = Color.Gray,
-                                    cursorColor = MaterialTheme.colorScheme.primary
-                                ),
-                                //shape = RoundedCornerShape(12.dp)
-                            )
-                        }
-
-                    }
-
-
-
-
-                    // Dropdown menu
-                    //Box(modifier = Modifier.fillMaxWidth()) {
-                    if (!searchMode) {
-                        OutlinedButton(
-                            onClick = { expanded = true },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp)),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = Color.Black,
-                                containerColor = Color.White
-                            )
-                        ) {
-                            Text(text = selectedOption.replaceFirstChar {
-                                if (it.isLowerCase()) it.titlecase(
-                                    Locale.getDefault()
-                                ) else it.toString()
-                            })
-                            Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Dropdown arrow"
-                            )
-                        }
-                    }
-
-
-
-                    //}
-
-                    DropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
+                if (searchMode) {
+                    Box (
                         modifier = Modifier
-                            //.background(MaterialTheme.colorScheme.surface)
-                            .border(1.dp, Color.Black, RoundedCornerShape(8.dp))
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
                     ) {
-                        options.forEach { option ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(option.replaceFirstChar {
-                                        if (it.isLowerCase()) it.titlecase(
-                                            Locale.getDefault()
-                                        ) else it.toString()
-                                    })
-                                },
-                                onClick = {
-                                    weatherviewModel.updateSelectedOption(option)
-                                    expanded = false
-                                }
-                            )
-                        }
+                        TextField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            label = {
+                                Text("Søk sted")
+                            },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+
+                            //
+                            keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = {
+                                weatherviewModel.settZoomPosition(searchText, context)
+                            }),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                                unfocusedIndicatorColor = Color.Gray,
+                                cursorColor = MaterialTheme.colorScheme.primary
+                            ),
+                            //shape = RoundedCornerShape(12.dp)
+                        )
+                    }
+
+                }
+
+
+
+
+                // Dropdown menu
+                //Box(modifier = Modifier.fillMaxWidth()) {
+                if (!searchMode) {
+                    OutlinedButton(
+                        onClick = { expanded = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp)),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color.Black,
+                            containerColor = Color.White
+                        )
+                    ) {
+                        Text(text = selectedOption.replaceFirstChar {
+                            if (it.isLowerCase()) it.titlecase(
+                                Locale.getDefault()
+                            ) else it.toString()
+                        })
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = "Dropdown arrow"
+                        )
+
+                        GribRangeSlider(lowerGribValue, higherGribValue)
+
+                    }
+                }
+
+
+
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                    modifier = Modifier
+                        //.background(MaterialTheme.colorScheme.surface)
+                        .border(1.dp, Color.Black, RoundedCornerShape(8.dp))
+                ) {
+                    options.forEach { option ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(option.replaceFirstChar {
+                                    if (it.isLowerCase()) it.titlecase(
+                                        Locale.getDefault()
+                                    ) else it.toString()
+                                })
+                            },
+                            onClick = {
+                                weatherviewModel.updateSelectedOption(option)
+                                expanded = false
+                            }
+                        )
                     }
                 }
             }
+        }
 
-            // Map view in card
-            Card(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 8.dp),
-                shape = RoundedCornerShape(16.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-            ) {
-                MapView(weatherviewModel, homeScreenViewModel)
-            }
+        // Map view in card
+        Card(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = 8.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            MapView(weatherviewModel, homeScreenViewModel)
         }
     }
-
 }
 
+@Composable
+fun GribRangeSlider(
+    lowerValue: MutableState<Float>,
+    upperValue: MutableState<Float>
+) {
+    // Define the slider position range based on the mutable states
+    val sliderPosition = remember { lowerValue.value..upperValue.value }
+
+    Column {
+        RangeSlider(
+            value = sliderPosition,
+            steps = 5,
+            onValueChange = { range ->
+                lowerValue.value = range.start
+                upperValue.value = range.endInclusive
+                // Optionally, you can also notify changes or do other logic here
+            },
+            valueRange = 0f..10f,
+            onValueChangeFinished = {
+                // Here you could handle any finalization or updates you need
+            },
+        )
+
+        Text(text = "Lower value: ${lowerValue.value}, Upper value: ${upperValue.value}")
+    }
+}
