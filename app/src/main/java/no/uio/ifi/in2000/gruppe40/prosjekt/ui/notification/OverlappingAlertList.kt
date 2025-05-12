@@ -24,7 +24,7 @@ fun OverlappingAlertList(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = "Flere overlappende varsler") },
+        title = { Text(text = "Overlappende varsler") },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 alerts.forEach { alert ->

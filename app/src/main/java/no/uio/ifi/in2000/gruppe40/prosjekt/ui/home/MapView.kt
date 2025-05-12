@@ -483,7 +483,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     )
                 }
 
-                ShowBoats(context = context, boats = boatsToShow)
+                ShowBoats(context = context, boats = boatsToShow, onToggle = markerMode)
             }
 
             // --- info + Recenter + Shows boats + Dropdown ---
