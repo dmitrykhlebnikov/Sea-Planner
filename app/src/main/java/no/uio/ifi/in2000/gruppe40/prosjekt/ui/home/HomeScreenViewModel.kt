@@ -20,16 +20,11 @@ class HomeScreenViewModel : ViewModel() {
     private val _searchMode = MutableStateFlow(false)
     val searchMode: StateFlow<Boolean> = _searchMode.asStateFlow()
 
-    var lowerValue = mutableStateOf(0f)
+    var upperValue = mutableStateOf(1f)
         private set
 
-    var upperValue = mutableStateOf(10f)
+    var maxSliderValue = mutableStateOf(10f)
         private set
-
-    fun updateRange(lower: Float, upper: Float) {
-        lowerValue.value = lower
-        upperValue.value = upper
-    }
 
     fun toggleSearchMode() {
         _searchMode.value = !_searchMode.value

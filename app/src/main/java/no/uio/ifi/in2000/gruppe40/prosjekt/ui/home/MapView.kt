@@ -27,7 +27,6 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -266,15 +265,16 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
 
                 val todayDateAndTime: Calendar = Calendar.getInstance()
-                var coordinateStep = 0.10
+                var coordinateStep = 0.30
 
-                val lowerGribValue = homeScreenViewModel.lowerValue.value
                 val higherGribValue = homeScreenViewModel.upperValue.value
 
+                val osloWind = osloGribObjectList.getOrNull(1) as? Wind
+                val westNorWind = westNorGribObjectList.getOrNull(1) as? Wind
+
                 // Draw heatmaps for rain and wave height
-                if (viewModel.selectedOption == "nedbør") {
-                    val osloWind = osloGribObjectList[1] as Wind
-                    val westNorWind = westNorGribObjectList[1] as Wind
+                if (viewModel.selectedOption == "nedbør" && osloWind != null && westNorWind != null) {
+                    homeScreenViewModel.maxSliderValue.value = 2f
 
                     var lat = 58.9
 
@@ -314,6 +314,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     var osloWaves = osloGribObjectList.get(2) as Waves
                     var westNorWaves = westNorGribObjectList.get(2) as Waves
 
+                    homeScreenViewModel.maxSliderValue.value = 2f
 
                     var lat = 58.9
 
@@ -356,13 +357,15 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     var osloWind = osloGribObjectList.get(1) as Wind
                     var westNorWind = westNorGribObjectList.get(1) as Wind
                     coordinateStep = 0.30
+                    homeScreenViewModel.maxSliderValue.value = 60f
+
                     var lat = 58.9
 
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
                             val wind = osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon)
-                            if (wind > lowerGribValue && wind < higherGribValue) {
+                            if (wind < higherGribValue) {
                                 WindArrow(context ,osloWind, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
                                     DangerZone(lat, lon)
@@ -394,6 +397,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 if (viewModel.selectedOption == "strøm") {
                     var osloCurrent = osloGribObjectList.get(0) as Current
                     var westNorCurrent = westNorGribObjectList.get(0) as Current
+
+                    homeScreenViewModel.maxSliderValue.value = 2f
 
                     var lat = 58.9
                     coordinateStep = 0.30
