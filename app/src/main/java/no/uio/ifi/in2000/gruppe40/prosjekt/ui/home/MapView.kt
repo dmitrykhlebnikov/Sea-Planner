@@ -175,6 +175,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
         }
     }
 
+    //fetches the boats
+    LaunchedEffect(Unit) {
+        boatViewModel.fetchBoats()
+    }
+
     //Searchbar result will move the map to the desired area
     LaunchedEffect(initialZoomPosition) {
         initialZoomPosition?.let {

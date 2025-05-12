@@ -81,10 +81,8 @@ fun BottomNavigationBar(navController: NavHostController) {
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     //val homeScreenViewModel: HomeScreenViewModel = viewModel()
     //val isLoading by homeScreenViewModel.isLoading.collectAsState()
-
     if (!isLandscape) {
         NavigationBar {
-
             NavigationBarItem(
                 label = { Text("Vær") },
                 selected = false,

@@ -44,6 +44,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 import android.content.res.Configuration
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.unit.sp
@@ -63,6 +64,23 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val savableStateHolder = rememberSaveableStateHolder()
     val isLoading by homeScreenViewModel.isLoading.collectAsState()
+
+    //Internett-Error Dialog
+    var showDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (!isNetworkAvailable(context)) {
+            showDialog = true
+        }
+    }
+
+    //shows the network
+    if(showDialog) {
+        NoInternetDialog(
+            onClose = {showDialog = false},
+            onDismiss = {showDialog = false}
+        )
+    }
 
     if (isLoading) {
         LoadingScreen()
@@ -232,5 +250,4 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     }
 
 }
-
 
