@@ -4,7 +4,13 @@
 
 ![image](https://github.uio.no/IN2000-V25/team-40/assets/9731/e5804c84-4d2d-4628-b040-e35184589cd2)
 
+The most important functions in the app are to display weatherconditions (precipitation, wind, current, wave height). The use case is the same for each condition, so therefore we have just chosen to base our diagrams on the use case waveheight. 
+
+
 ## Activity Diagram
+-    Pre-condition: User has opened the app
+-    Post-condition: User can see waveheight on the map
+
 Main flow:
 1. User clicks on "Velg værforhold" from the dropdown menu
 2. User clicks on "Se bølgehøyde" to see waveheight
@@ -49,6 +55,32 @@ flowchart TD;
 
 
 ## Sequence Diagram
+**Written explanation**
+
+-    Name: See waveheight on the map
+-    Pre-condition: User has opened the app
+-    Post-condition: User can see waveheight on the map
+
+Main flow:
+1. User chooses waveheight from the dropdown meny
+2. The system gets the grib repository from HomeScreenViewModel
+3. HomeScreenViewModel gets the grib repository from GribRepository
+4. GribRepository gets GRIB data from GribDataSourceRetrofit
+5. GRIB data is returned to HomeScreenViewModel/Mapview
+6. HomeScreenViewModel/Mapview processes GRIB data into color layers/heatmap based on values
+7. Waveheight is displayed on the map
+
+
+   
+
+Alternative flow:\
+5.1 GRIB data is unavailable, the user does not have an internet connection or the API is down
+
+5.2 The system returns NONE
+
+5.3 An error is shown on the screen
+
+
 ```mermaid
 sequenceDiagram
   actor user as user
