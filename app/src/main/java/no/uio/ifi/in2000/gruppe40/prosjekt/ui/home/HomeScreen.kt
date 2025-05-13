@@ -44,8 +44,11 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
 import android.content.res.Configuration
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,9 +67,31 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val savableStateHolder = rememberSaveableStateHolder()
     val isLoading by homeScreenViewModel.isLoading.collectAsState()
 
+    //Internett-Error Dialog
+    var showDialog by remember { mutableStateOf(false) }
+    var temporaryDisable by remember { mutableStateOf(false) }
+    val buttonOpacity = if (isNetworkAvailable(context)) 1f else 0.3f
+
+    LaunchedEffect(Unit) {
+        if (!isNetworkAvailable(context)) {
+            showDialog = true
+            temporaryDisable = true
+        }
+    }
+
+    //shows the network
+    if (showDialog) {
+        NoInternetDialog(
+            onClose = { showDialog = false },
+            onDismiss = { showDialog = false }
+        )
+    }
+
     if (isLoading) {
         LoadingScreen()
     } else {
+
+    val higherGribValue = homeScreenViewModel.upperValue
 
         Column(
             modifier = Modifier
@@ -129,7 +154,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                     //}
 
                     if (searchMode) {
-                        Box (
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth(),
                             contentAlignment = Alignment.TopCenter
@@ -158,18 +183,15 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                         }
 
                     }
-
-
-
-
                     // Dropdown menu
                     //Box(modifier = Modifier.fillMaxWidth()) {
                     if (!searchMode) {
                         OutlinedButton(
-                            onClick = { expanded = true },
+                            onClick = { expanded = !temporaryDisable },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp)),
+                                .clip(RoundedCornerShape(12.dp))
+                                .alpha(buttonOpacity),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.outlinedButtonColors(
                                 contentColor = Color.Black,
@@ -185,12 +207,13 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                                 imageVector = Icons.Default.ArrowDropDown,
                                 contentDescription = "Dropdown arrow"
                             )
+
+                        GribRangeSlider(higherGribValue, homeScreenViewModel.maxSliderValue)
+
                         }
                     }
 
 
-
-                    //}
 
                     DropdownMenu(
                         expanded = expanded,
@@ -230,7 +253,23 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
             }
         }
     }
-
 }
 
+@Composable
+fun GribRangeSlider(
+    sliderValue: MutableState<Float>,
+    maxAllowedValue: MutableState<Float>
+) {
+    Column {
+        Slider(
+            value = sliderValue.value,
+            onValueChange = { newValue ->
+                sliderValue.value = newValue
+            },
+            valueRange = 0f..maxAllowedValue.value,
+            steps = 10
+        )
 
+        Text(text = "Slider value: ${sliderValue.value}")
+    }
+}

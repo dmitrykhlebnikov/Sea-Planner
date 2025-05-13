@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,6 +19,12 @@ class HomeScreenViewModel : ViewModel() {
 
     private val _searchMode = MutableStateFlow(false)
     val searchMode: StateFlow<Boolean> = _searchMode.asStateFlow()
+
+    var upperValue = mutableStateOf(1f)
+        private set
+
+    var maxSliderValue = mutableStateOf(10f)
+        private set
 
     fun toggleSearchMode() {
         _searchMode.value = !_searchMode.value
@@ -45,6 +50,7 @@ class HomeScreenViewModel : ViewModel() {
 
     init {
         viewModelScope.launch {
+            _isLoading.value = true
             try {
                 val gribRepository = GribRepository()
                 gribRepository.createRepository()

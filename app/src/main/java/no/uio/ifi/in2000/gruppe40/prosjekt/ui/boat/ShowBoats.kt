@@ -10,6 +10,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.google.maps.android.compose.MarkerState
 import android.content.Context
+import androidx.compose.material3.Button
 import androidx.compose.ui.text.font.FontWeight
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
@@ -19,7 +20,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.bitmapDescriptorFromVector
 @Composable
 fun ShowBoats(
     context: Context,
-    boats: List<Boat>
+    boats: List<Boat>,
+    onToggle: Boolean
 ) {
     boats.forEach { boat ->
         if (boat.latitude != 0.0 && boat.longitude != 0.0) {
@@ -38,7 +40,8 @@ fun ShowBoats(
                 state    = MarkerState(position = LatLng(boat.latitude, boat.longitude)),
                 icon     = bitmapDescriptorFromVector(context, iconRes),
                 rotation = boat.courseOverGround?.toFloat() ?: 0f,
-                anchor   = Offset(0.5f, 0.5f)
+                anchor   = Offset(0.5f, 0.5f),
+                onClick = {onToggle}
             ) {
                 Column(modifier = Modifier.padding(8.dp)) {
                     Text(text = boat.name ?: "Ukjent", fontWeight = FontWeight.Bold)
