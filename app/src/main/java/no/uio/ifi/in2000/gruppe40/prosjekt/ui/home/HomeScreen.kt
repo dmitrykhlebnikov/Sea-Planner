@@ -56,7 +56,7 @@ import androidx.compose.ui.unit.sp
 fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScreenViewModel) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val options = listOf("nedbør", "vind", "strøm", "bølgehøyde")
+    val options = listOf("skjul", "nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = weatherviewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
     var searchResultLatLng by remember { mutableStateOf<LatLng?>(null) }

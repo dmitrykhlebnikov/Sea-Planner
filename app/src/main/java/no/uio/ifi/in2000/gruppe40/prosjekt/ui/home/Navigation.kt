@@ -127,7 +127,13 @@ fun BottomNavigationBar(navController: NavHostController) {
                     }
                 }
                           },
-                icon = { Icon(Icons.Outlined.Notifications, contentDescription = "Varsler") }
+                icon = { Icon(
+                    painter = painterResource(R.drawable.warning_icon),
+                    contentDescription = "warning icon",
+                    modifier = Modifier.size(32.dp)
+                )
+                    //(Icons.Outlined.Notifications, contentDescription = "Varsler")
+                }
             )
         }
     }

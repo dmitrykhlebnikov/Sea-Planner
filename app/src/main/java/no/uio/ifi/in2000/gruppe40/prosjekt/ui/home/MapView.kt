@@ -272,6 +272,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 val osloWind = osloGribObjectList.getOrNull(1) as? Wind
                 val westNorWind = westNorGribObjectList.getOrNull(1) as? Wind
 
+
                 // Draw heatmaps for rain and wave height
                 if (viewModel.selectedOption == "nedbør" && osloWind != null && westNorWind != null) {
                     homeScreenViewModel.maxSliderValue.value = 2f
