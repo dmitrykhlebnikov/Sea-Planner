@@ -4,7 +4,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-object WeatherInstanceRF {
+object WeatherRetrofit {
     private const val BASE_URL = "https://api.met.no"
 
     val api: weatherAPI by lazy {

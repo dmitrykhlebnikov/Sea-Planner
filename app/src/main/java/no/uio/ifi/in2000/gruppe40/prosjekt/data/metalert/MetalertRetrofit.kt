@@ -6,7 +6,8 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.TimeUnit
 
-object RetrofitClient {
+//creates a retrofit object which uses the MetalertAPI interface
+object MetalertRetrofit {
     private const val BASE_URL = "https://api.met.no/weatherapi/metalerts/2.0/"
 
     private val logging = HttpLoggingInterceptor().apply {
@@ -15,18 +16,18 @@ object RetrofitClient {
 
     private val client = OkHttpClient.Builder()
         .addInterceptor(logging)
-        .connectTimeout(30, TimeUnit.SECONDS)  // Forbindelsestid
-        .writeTimeout(30, TimeUnit.SECONDS)    // Skrivetid
-        .readTimeout(30, TimeUnit.SECONDS)     // Lestid
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
-    val api: MetalertApi by lazy {
+    val api: MetalertAPI by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(client)
             .build()
-            .create(MetalertApi::class.java)
+            .create(MetalertAPI::class.java)
     }
 }
 

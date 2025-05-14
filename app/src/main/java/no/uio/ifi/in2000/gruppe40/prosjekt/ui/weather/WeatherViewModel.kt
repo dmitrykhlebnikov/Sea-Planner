@@ -20,8 +20,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
@@ -31,7 +31,7 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class WeatherViewModel : ViewModel() {
-    val weatherRepository = WeatherRepository(WeatherInstanceRF.api)
+    val weatherRepository = WeatherRepository(WeatherRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
@@ -289,7 +289,7 @@ class WeatherViewModel : ViewModel() {
         return response.properties.timeseries
             .filter {
                 val forecastTime = ZonedDateTime.parse(it.time)
-                forecastTime.isAfter(now.plusHours(2)) && forecastTime.isBefore(withinThreeDays)
+                forecastTime.isAfter(now.plusHours(0)) && forecastTime.isBefore(withinThreeDays)
             }
             .map {
                 WeatherForecast(
@@ -323,7 +323,7 @@ class WeatherViewModel : ViewModel() {
 
     suspend fun fetchMetalerts() {
         try {
-            val result = RetrofitClient.api.getMetalerts()
+            val result = MetalertRetrofit.api.getMetalerts()
 
             // Håndterer parsing av polygonene fra features
             alertPolygons = result.features.mapNotNull { feature ->

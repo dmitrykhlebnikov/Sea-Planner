@@ -1,9 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.compose.ui.platform.AndroidUiDispatcher.Companion.Main
 import junit.framework.Assert.assertEquals
-import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.BoatRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.GribRepository
@@ -15,20 +12,12 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.Summary
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.TimeSeries
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherDetails
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.weatherAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
-import org.junit.After
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
-import org.mockito.Mockito
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 

@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
@@ -53,7 +51,7 @@ fun NotificationScreen2() {
 
     LaunchedEffect(Unit) {
         try {
-            val result = RetrofitClient.api.getMetalerts()
+            val result = MetalertRetrofit.api.getMetalerts()
             notifications = result.features
             isLoading = false
         } catch (e: Exception) {

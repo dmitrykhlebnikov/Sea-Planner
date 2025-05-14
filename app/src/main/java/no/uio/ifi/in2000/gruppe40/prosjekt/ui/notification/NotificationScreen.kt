@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
@@ -47,7 +47,7 @@ fun NotificationScreen() {
 
     LaunchedEffect(Unit) {
         try {
-            val result = RetrofitClient.api.getMetalerts()
+            val result = MetalertRetrofit.api.getMetalerts()
             notifications = result.features
             isLoading = false
         } catch (e: Exception) {
