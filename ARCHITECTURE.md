@@ -25,6 +25,9 @@ The ViewModel then updates this chosen variable (location) by using `StateFlow`.
 
 **minSdk = 26**
 
+We chose to update the SDK from 24, which is the project default in android studio, to 26. This is because we wanted to use the function `formatDateTime()`  to keep track of times for warning reports. This class and its associated methods and subclasses require API level 26.
+
+
 #### Target SDK
 **targetSdk = 35**
 
