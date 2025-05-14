@@ -4,6 +4,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
+//creates a retrofit object which uses the weatherAPI interface
 object WeatherRetrofit {
     private const val BASE_URL = "https://api.met.no"
 

@@ -20,6 +20,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertAPI
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
@@ -32,6 +34,7 @@ import java.time.ZonedDateTime
 
 class WeatherViewModel : ViewModel() {
     val weatherRepository = WeatherRepository(WeatherRetrofit.api)
+    val metalertRepository = MetalertRepository(MetalertRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
@@ -124,10 +127,11 @@ class WeatherViewModel : ViewModel() {
 
     //fetches the
     private fun createSummary(list: List<WeatherForecast>): List<WeatherForecast> {
-        return list.groupBy { it.date.substring(0,10) }
+        return list.groupBy { it.date.substring(0, 10) }
             .mapNotNull { (_, forecasts) ->
                 val selected = forecasts.firstOrNull {
-                    it.date.contains("T12:00") }
+                    it.date.contains("T12:00")
+                }
                     ?: forecasts.firstOrNull()
                 selected
             }
@@ -159,8 +163,12 @@ class WeatherViewModel : ViewModel() {
                 _weatherList.value = filteredForecast
                 _daysList.value = createSummary(filteredForecast)
             } else {
-                _errorMessage.value = "Error at fetching weather: ${result.exceptionOrNull()?.message}"
-                Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
+                _errorMessage.value =
+                    "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                Log.e(
+                    "WeatherVM",
+                    "Exception at fetching data: ${result.exceptionOrNull()?.message}"
+                )
             }
             /*
             try {
@@ -217,8 +225,12 @@ class WeatherViewModel : ViewModel() {
                 _weatherList.value = filteredForecast
                 _daysList.value = createSummary(filteredForecast)
             } else {
-                _errorMessage.value = "Error at fetching weather: ${result.exceptionOrNull()?.message}"
-                Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
+                _errorMessage.value =
+                    "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                Log.e(
+                    "WeatherVM",
+                    "Exception at fetching data: ${result.exceptionOrNull()?.message}"
+                )
             }
             /*
             try {
@@ -266,14 +278,15 @@ class WeatherViewModel : ViewModel() {
         try {
             fusedClient.lastLocation
                 .addOnSuccessListener { location ->
-                    if(location != null) {
+                    if (location != null) {
                         onLocationReady(location.latitude, location.longitude)
                     } else {
                         Log.e("WeatherVM", "No locations are available...")
                     }
                 }
                 .addOnFailureListener {
-                    _errorMessage.value = "Fikk ikke tilgang til posisjon... Vennligst tillatt tilgang til bruker location for å vise vær for din posisjon"
+                    _errorMessage.value =
+                        "Fikk ikke tilgang til posisjon... Vennligst tillatt tilgang til bruker location for å vise vær for din posisjon"
                     Log.e("WeatherVM", "Exception at fetching location ${it.message}")
                     _locationAccessDenied.value = true
                 }
@@ -321,59 +334,68 @@ class WeatherViewModel : ViewModel() {
     var selectedAlerts by mutableStateOf<List<Feature>>(emptyList())
         private set
 
-    suspend fun fetchMetalerts() {
-        try {
-            val result = MetalertRetrofit.api.getMetalerts()
+    fun fetchMetalerts() {
+        viewModelScope.launch {
+            try {
+                //val result = MetalertRetrofit.api.getMetalerts()
+                val result = metalertRepository.fetchWarning("marine")
+                _errorMessage.value = null
+                if (result.isSuccess) {
+                    val response = result.getOrThrow()
+                    // Håndterer parsing av polygonene fra features
+                    alertPolygons = response.features.mapNotNull { feature ->
+                        val coords = mutableListOf<LatLng>()
 
-            // Håndterer parsing av polygonene fra features
-            alertPolygons = result.features.mapNotNull { feature ->
-                try {
-                    val coords = mutableListOf<LatLng>()
-
-                    when (feature.geometry.type) {
-                        "Polygon" -> {
-                            // Håndterer Polygon som en liste med koordinater [ [ [lon, lat], ... ] ]
-                            val coordinates = feature.geometry.coordinates as? List<List<List<Double>>>
-                            coordinates?.firstOrNull()?.forEach { coord ->
-                                if (coord.size >= 2) {
-                                    val lon = coord[0]
-                                    val lat = coord[1]
-                                    coords.add(LatLng(lat, lon))
+                        when (feature.geometry.type) {
+                            "Polygon" -> {
+                                // Håndterer Polygon som en liste med koordinater [ [ [lon, lat], ... ] ]
+                                val coordinates =
+                                    feature.geometry.coordinates as? List<List<List<Double>>>
+                                coordinates?.firstOrNull()?.forEach { coord ->
+                                    if (coord.size >= 2) {
+                                        val lon = coord[0]
+                                        val lat = coord[1]
+                                        coords.add(LatLng(lat, lon))
+                                    }
                                 }
                             }
-                        }
 
-                        "MultiPolygon" -> {
-                            // Håndterer MultiPolygon som en liste med flere polygoner [ [ [ [lon, lat], ... ] ] ]
-                            val coordinates = feature.geometry.coordinates as? List<List<List<List<Double>>>>
-                            coordinates?.firstOrNull()?.firstOrNull()?.forEach { coord ->
-                                if (coord.size >= 2) {
-                                    val lon = coord[0]
-                                    val lat = coord[1]
-                                    coords.add(LatLng(lat, lon))
+                            "MultiPolygon" -> {
+                                // Håndterer MultiPolygon som en liste med flere polygoner [ [ [ [lon, lat], ... ] ] ]
+                                val coordinates =
+                                    feature.geometry.coordinates as? List<List<List<List<Double>>>>
+                                coordinates?.firstOrNull()?.firstOrNull()?.forEach { coord ->
+                                    if (coord.size >= 2) {
+                                        val lon = coord[0]
+                                        val lat = coord[1]
+                                        coords.add(LatLng(lat, lon))
+                                    }
                                 }
                             }
+
+                            else -> return@mapNotNull null // Ukjent type
                         }
 
-                        else -> return@mapNotNull null // Ukjent type
-                    }
+                        // Lag en AlertPolygon hvis vi har koordinater
+                        if (coords.isNotEmpty()) {
+                            AlertPolygon(feature, coords)
+                        } else null
+                    } /*catch (e: Exception) {
+                            Log.e("WeatherVM", "Feil ved parsing av polygon: ${e.message}")
+                            null
+                        }*/
+                } else {
+                    //_errorMessage.value = "Error at fetching warnings: ${result.exceptionOrNull()?.message}"
 
-                    // Lag en AlertPolygon hvis vi har koordinater
-                    if (coords.isNotEmpty()) {
-                        AlertPolygon(feature, coords)
-                    } else null
-                } catch (e: Exception) {
-                    Log.e("WeatherVM", "Feil ved parsing av polygon: ${e.message}")
-                    null
                 }
+            } catch (e: Exception) {
+                Log.e("WeatherVM", "Feil ved henting av farevarsler: ${e.message}")
             }
-        } catch (e: Exception) {
-            Log.e("WeatherVM", "Feil ved henting av farevarsler: ${e.message}")
         }
+
     }
 
     fun updateSelectedAlerts(alerts: List<Feature>) {
         selectedAlerts = alerts
     }
-
 }
