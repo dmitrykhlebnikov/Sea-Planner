@@ -10,7 +10,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import com.google.maps.android.compose.MarkerState
 import android.content.Context
-import androidx.compose.material3.Button
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
@@ -41,14 +41,15 @@ fun ShowBoats(
                 icon     = bitmapDescriptorFromVector(context, iconRes),
                 rotation = boat.courseOverGround?.toFloat() ?: 0f,
                 anchor   = Offset(0.5f, 0.5f),
-                onClick = {onToggle}
+                onClick = {onToggle},
             ) {
-                Column(modifier = Modifier.padding(8.dp)) {
-                    Text(text = boat.name ?: "Ukjent", fontWeight = FontWeight.Bold)
-                    Text("Fart: ${boat.speedOverGround ?: "?"} kn")
-                    Text("Kurs: ${boat.courseOverGround ?: "?"}°")
-                    Text("MMSI: ${boat.mmsi ?: "?"}")
-                    Text("Sist posisjon: ${boat.latitude.format(5)} / ${boat.longitude.format(5)}")
+                Column(modifier = Modifier
+                    .padding(8.dp)) {
+                    Text(text = boat.name ?: "Ukjent", fontWeight = FontWeight.Bold, color = Color.Black)
+                    Text("Fart: ${boat.speedOverGround ?: "?"} kn",  color = Color.Black)
+                    Text("Kurs: ${boat.courseOverGround ?: "?"}°",  color = Color.Black)
+                    Text("MMSI: ${boat.mmsi ?: "?"}",  color = Color.Black)
+                    Text("Sist posisjon: ${boat.latitude.format(5)} / ${boat.longitude.format(5)}",  color = Color.Black)
                 }
             }
         }

@@ -1011,7 +1011,7 @@ fun FilterRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(checked = checked, onCheckedChange = null)
                 Spacer(Modifier.width(8.dp))
-                Text(label)
+                Text(label, color = Color.Black)
                 Image(
                     painter = painterResource(id =imageResId),
                     contentDescription = null,
