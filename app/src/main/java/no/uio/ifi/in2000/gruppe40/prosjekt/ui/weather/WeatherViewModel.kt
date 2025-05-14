@@ -162,7 +162,7 @@ class WeatherViewModel : ViewModel() {
                 _daysList.value = createSummary(filteredForecast)
             } else {
                 _errorMessage.value = "Error at fetching weather: ${result.exceptionOrNull()?.message}"
-                    Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
+                Log.e("WeatherVM", "Exception at fetching data: ${result.exceptionOrNull()?.message}")
             }
             /*
             try {

@@ -53,6 +53,7 @@ data class BearerKey(
     val scope: String
 )
 
+// fetches data from AIS barentswatch API
 suspend fun getBoatAPI(): List<Boat> {
     val client = HttpClient(CIO) {
         install(ContentNegotiation) {
@@ -60,6 +61,7 @@ suspend fun getBoatAPI(): List<Boat> {
         }
     }
 
+    //sends a request to create an access token which returns the access token
     val keyResponse: HttpResponse = client.submitForm(
         url = "https://id.barentswatch.no/connect/token",
         formParameters = parameters {
@@ -69,19 +71,22 @@ suspend fun getBoatAPI(): List<Boat> {
             append("grant_type", "client_credentials")
         }
     )
-
+    // saves the access token
     val bearerKey: BearerKey = keyResponse.body()
 
+    //uses the access token to saves a list of boats
     val boatResponse = client.get("https://live.ais.barentswatch.no/v1/latest/combined") {
         headers.append(HttpHeaders.Authorization, "Bearer ${bearerKey.access_token}")
     }
 
+    //puts the list here
     val boats: List<Boat> = boatResponse.body()
 
-    val vestlandskystBoats = boats.filter { boat ->
+    //filters the boats to show only the boats located on the western shores of Norway
+    val westCoastBoats = boats.filter { boat ->
         boat.latitude in 59.3..61.6 && boat.longitude in 3.5..6.5
     }
 
-    return vestlandskystBoats
+    return westCoastBoats
 }
 

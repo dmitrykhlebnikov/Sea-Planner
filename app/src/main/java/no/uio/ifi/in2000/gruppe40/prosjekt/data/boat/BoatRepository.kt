@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.data.boat
 
-class BoatRepository() {
+class BoatRepository {
     private var boatRepository: List<Boat> = emptyList()
 
     suspend fun createRepository() {
@@ -10,6 +10,8 @@ class BoatRepository() {
     fun getBoatList(): List<Boat> {
         return boatRepository
     }
+
+    // the following functions returns types of boats:
 
     fun getFishingBoats(): List <Boat> {
         val fishingboats = boatRepository.filter { it.shipType?.toInt() == 30 }
