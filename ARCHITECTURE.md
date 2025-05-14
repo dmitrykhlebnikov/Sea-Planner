@@ -27,7 +27,7 @@ The ViewModel then updates this chosen variable (location) by using `StateFlow`.
 
 We raised the project’s minimum SDK from the Android-Studio default of 24 to 26 so that we could, among other things, use `formatDateTime()` for timestamping warning reports. Several other date- and time-handling utilities we depend on also require API 26, so the upgrade unlocks them all in one step.
 
-We could have worked arount this, yet migrating to API 26 affects only [about 2 % of devices](https://apilevels.com/), an impact we regard as well within acceptable limits.
+We could have worked around this, yet migrating to API 26 affects only [about 2 % of devices](https://apilevels.com/), an impact we regard as well within acceptable limits.
 
 
 #### Target SDK
