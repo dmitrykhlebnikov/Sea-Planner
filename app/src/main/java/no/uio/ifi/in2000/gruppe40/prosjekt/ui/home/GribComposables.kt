@@ -22,7 +22,8 @@ fun WaterArrow(context: Context ,current: Current, todayDateAndTime: Calendar,la
         state    = MarkerState(position = LatLng(latitude, longitude)),
         icon     = bitmapDescriptorFromVector(context, R.drawable.arrow),
         rotation = rotation.toFloat(),
-        title = "Speed: " + String.format("%.2f", speed) + "m/s"
+        title = "Speed: " + String.format("%.2f", speed) + "m/s",
+        flat = true
         //anchor   = Offset(0.5f, 0.5f)
     )
 
@@ -37,7 +38,8 @@ fun WindArrow(context: Context ,wind: Wind, todayDateAndTime: Calendar,latitude:
         state    = MarkerState(position = LatLng(latitude, longitude)),
         icon     = bitmapDescriptorFromVector(context, R.drawable.arrow),
         rotation = rotation.toFloat(),
-        title = "Speed: " + String.format("%.2f", speed) + "m/s"
+        title = "Speed: " + String.format("%.2f", speed) + "m/s",
+        flat = true
         //anchor   = Offset(0.5f, 0.5f)
     )
 

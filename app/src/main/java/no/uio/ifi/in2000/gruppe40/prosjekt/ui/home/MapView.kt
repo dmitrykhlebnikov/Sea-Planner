@@ -947,7 +947,7 @@ fun ToggleButtonForMarker(
             Image(
                 painter = painterResource(id = R.drawable.mapmarker),
                 contentDescription = "Can add a marker",
-                modifier = Modifier
+                modifier = modifier
             )
         } else {
             Image(

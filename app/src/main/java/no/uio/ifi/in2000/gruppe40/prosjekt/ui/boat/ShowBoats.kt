@@ -40,6 +40,7 @@ fun ShowBoats(
                 state    = MarkerState(position = LatLng(boat.latitude, boat.longitude)),
                 icon     = bitmapDescriptorFromVector(context, iconRes),
                 rotation = boat.courseOverGround?.toFloat() ?: 0f,
+                flat = true,
                 anchor   = Offset(0.5f, 0.5f),
                 onClick = {onToggle},
             ) {
