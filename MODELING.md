@@ -2,6 +2,8 @@
 
 ## Use Case Diagram
 
+### Our main use case: "As a user i want to see waveheight displayed on the map"
+
 ![image](https://github.uio.no/IN2000-V25/team-40/assets/9731/e5804c84-4d2d-4628-b040-e35184589cd2)
 
 The most important functions in the app are to display weatherconditions (precipitation, wind, current, wave height). The use case is the same for each condition, so therefore we have just chosen to base our diagrams on the use case waveheight. 
