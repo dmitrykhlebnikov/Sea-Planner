@@ -13,10 +13,13 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -486,6 +489,83 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                 ShowBoats(context = context, boats = boatsToShow, onToggle = markerMode)
             }
+// The buttons for searching + markers + removing markers
+            Box(modifier = Modifier
+                .fillMaxWidth(),
+                //.padding(top = 130.dp),
+                contentAlignment = Alignment.TopStart) {
+
+                Column {
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                    )
+                    Button(onClick = {
+                        homeScreenViewModel.toggleSearchMode()
+                    }) {
+                        if (searchMode) {
+                            Image(
+                                painter = painterResource(R.drawable.searchicon2),
+                                contentDescription = "Search icon",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        } else {
+                            Image(
+                                painter = painterResource(R.drawable.searchicon),
+                                contentDescription = "Search icon",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    //Toggle markers
+
+
+                    ToggleButtonForMarker(
+                        isActive = markerMode,
+                        onToggle = {
+                            markerMode = !markerMode
+                            selectedMarker = null
+                        },
+                        modifier = Modifier
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    //Spacer(modifier = Modifier.height(5.dp))
+                    //Button to remove all Markers
+                    if (markers.isEmpty()) {
+                        Button(
+                            onClick = {
+
+                            },
+                            modifier = Modifier
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.bin),
+                                contentDescription = "Kan ikke fjerne noen markers",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                    }
+                    else {
+                        Button(
+                            onClick = {
+                                viewModel.removeAllMarkers()
+                            },
+                            modifier = Modifier
+                        ) {
+                            Image(
+                                painter = painterResource(R.drawable.bin2),
+                                contentDescription = "Fjerner alle markers",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                    }
+                }
+            }
 
             // --- info + Recenter + Shows boats + Dropdown ---
             Box(
@@ -502,7 +582,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     Box(
                         modifier = Modifier
                             //.fillMaxWidth()
-                            .height(70.dp)
+                            .height(120.dp)
                     )
                     showHelp()
                     //Button that recenters the map to the user
@@ -588,83 +668,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
             }
 
-            // The buttons for Markers and removing them
-            Box(modifier = Modifier
-                .fillMaxWidth(),
-                //.padding(top = 130.dp),
-                contentAlignment = Alignment.TopStart) {
 
-            Column {
-                /*
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp)
-                )*/
-                Button(onClick = {
-                    homeScreenViewModel.toggleSearchMode()
-                }) {
-                    if (searchMode) {
-                        Image(
-                            painter = painterResource(R.drawable.searchicon2),
-                            contentDescription = "Search icon",
-                            modifier = Modifier.size(40.dp)
-                        )
-                    } else {
-                        Image(
-                            painter = painterResource(R.drawable.searchicon),
-                            contentDescription = "Search icon",
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-
-                }
-                Spacer(modifier = Modifier.height(20.dp))
-
-                //Toggle markers
-
-
-            ToggleButtonForMarker(
-                isActive = markerMode,
-                onToggle = {
-                    markerMode = !markerMode
-                    selectedMarker = null
-                },
-                modifier = Modifier
-            )
-                Spacer(modifier = Modifier.height(5.dp))
-                //Spacer(modifier = Modifier.height(5.dp))
-                //Button to remove all Markers
-                if (markers.isEmpty()) {
-                    Button(
-                        onClick = {
-
-                        },
-                        modifier = Modifier
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.bin),
-                            contentDescription = "Kan ikke fjerne noen markers",
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-                }
-                else {
-                    Button(
-                        onClick = {
-                            viewModel.removeAllMarkers()
-                        },
-                        modifier = Modifier
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.bin2),
-                            contentDescription = "Fjerner alle markers",
-                            modifier = Modifier.size(40.dp)
-                        )
-                    }
-                }
-                }
-                }
 
 
             //selecting an existing marker; grants user option to inspect a marker,
@@ -727,23 +731,32 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
 
                             Divider()
-                            Text("Lat: ${thisMarker.position.latitude}")
-                            Text("Lng: ${thisMarker.position.longitude}")
-                            CopyValuesFromButton("${thisMarker.position.latitude}, ${thisMarker.position.longitude}")
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Lat: ${roundLatLng(thisMarker.position.latitude)}")
+                            Text("Lng: ${roundLatLng(thisMarker.position.longitude)}")
 
                             Spacer(modifier = Modifier.height(8.dp))
+
                             Row {
+                                CopyValuesFromButton("${thisMarker.position.latitude}, ${thisMarker.position.longitude}")
                                 Button(onClick = {
                                     viewModel.removeMarker(thisMarker)
                                     selectedMarker = null
                                 }) {
-                                    Text("Fjern")
+                                    Image(
+                                        painter = painterResource(R.drawable.bin2),
+                                        contentDescription = "remove the marker",
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Button(onClick = { selectedMarker = null }) {
+                                    Image(
+                                        painter = painterResource(R.drawable.close),
+                                        contentDescription = "close the card",
+                                        modifier = Modifier.size(20.dp)
+                                    )
                                 }
                             }
-                            Button(onClick = { selectedMarker = null }) {
-                                Text("Lukk")
-                            }
+
 
                         }
                     }
@@ -918,7 +931,7 @@ fun customMadeZoomButtons(cameraPositionState: CameraPositionState) {
 @Composable
 fun showHelp() {
     var showHelpDialog by remember { mutableStateOf(false) }
-
+    val scroller = rememberScrollState()
     Button (
         onClick = {
             showHelpDialog = true
@@ -950,7 +963,9 @@ fun showHelp() {
                     }
                 },
                 text = {
-                    Column {
+                    Column(
+                        Modifier.verticalScroll(scroller)
+                    ) {
                         Row {
                             Image(
                              painter = painterResource(R.drawable.searchicon),
@@ -1022,4 +1037,8 @@ fun FilterRow(
         },
         onClick = { onToggle(!checked) }
     )
+}
+
+fun roundLatLng(latLng: Double): Double {
+    return String.format("%.4f", latLng).toDouble()
 }

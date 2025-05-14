@@ -50,6 +50,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -138,9 +139,10 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                     Modifier
                         .fillMaxWidth(),
                 ) {
+                    /*
                     Box(
                         Modifier.fillMaxWidth(0.3f)
-                    )
+                    )*/
 
                     //Button(onClick = {
                     //    searchMode = !searchMode
@@ -215,6 +217,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
 
 
 
+
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
@@ -269,7 +272,12 @@ fun GribRangeSlider(
             valueRange = 0f..maxAllowedValue.value,
             steps = 10
         )
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ){
+            Text(text = "${sliderValue.value.roundToInt()}")
+        }
 
-        Text(text = "Slider value: ${sliderValue.value}")
     }
 }
