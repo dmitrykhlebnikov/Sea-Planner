@@ -10,6 +10,7 @@ import retrofit2.Retrofit
 import retrofit2.http.GET
 import retrofit2.http.Query
 
+//creates an interface which consists of a GET request, a function to return "area", and "content"
 interface GribApiService {
     @GET("weatherapi/gribfiles/1.1/")
     suspend fun downloadGrib(
@@ -18,7 +19,8 @@ interface GribApiService {
     ): ResponseBody
 }
 
-val retrofit = Retrofit.Builder()
+// creates a retrofit for the desired api.
+val retrofit: Retrofit? = Retrofit.Builder()
     .baseUrl("https://api.met.no/") // Base URL ends with '/'
     .client(
         OkHttpClient.Builder()
@@ -32,8 +34,10 @@ val retrofit = Retrofit.Builder()
     )
     .build()
 
-val gribApi = retrofit.create(GribApiService::class.java)
+//uses the retrofit that was created with the interface
+val gribApi = retrofit?.create(GribApiService::class.java)
 
+// returns a gribfile object based on area name (ApiEnum)
 suspend fun pullGribFromApiRetrofit(area: ApiEnum): GribFile = withContext(Dispatchers.IO) {
     val areaParams = when (area) {
         ApiEnum.OsloWeather -> Pair("oslofjord", "weather")
@@ -44,9 +48,9 @@ suspend fun pullGribFromApiRetrofit(area: ApiEnum): GribFile = withContext(Dispa
         ApiEnum.WestWaves -> Pair("west_norway", "waves")
     }
 
-    val responseBody = gribApi.downloadGrib(areaParams.first, areaParams.second)
+    val responseBody = gribApi?.downloadGrib(areaParams.first, areaParams.second)
 
-    responseBody.byteStream().use { inputStream ->
+    responseBody?.byteStream().use { inputStream ->
         return@withContext GribFile(inputStream)
     }
 }

@@ -1,15 +1,13 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.data.grib
 
 import android.util.Log
-import io.ktor.http.content.NullBody
-import mt.edu.um.cf2.jgribx.GribFile
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.ApiEnum
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 
 class GribRepository {
-    //val gribFile = GribFile("gribFile.grb")
+    //variables could be objects
     var osloList: List<Any> = emptyList()
     var westNorList: List<Any> = emptyList()
 
