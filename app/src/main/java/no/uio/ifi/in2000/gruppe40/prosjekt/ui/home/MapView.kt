@@ -55,7 +55,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves

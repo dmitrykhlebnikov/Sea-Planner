@@ -1,8 +1,10 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.data.map
+package no.uio.ifi.in2000.gruppe40.prosjekt.data.marker
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+// creates a repository which stores the markers created on the map, or removes them by the user's desire
+//resets everytime the app restarts
  object MarkerRepository{
 
     private val _markers = MutableStateFlow<List<InteractableMarkers>>(emptyList())
@@ -10,13 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
     private var counter = 1
 
     fun addMarker(mark: InteractableMarkers) {
-        val newMarker = mark.copy(id = counter, name = "Marker_${counter}")
-        _markers.value = _markers.value + mark
+        _markers.value += mark
         counter++
     }
 
     fun removeMarker(mark: InteractableMarkers) {
-        _markers.value = _markers.value - mark
+        _markers.value -= mark
     }
 
     fun removeAllMarkers() {

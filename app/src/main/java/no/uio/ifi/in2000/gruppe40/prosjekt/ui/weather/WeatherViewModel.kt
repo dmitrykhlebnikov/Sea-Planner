@@ -15,20 +15,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.GeocodingDataSource.fetchLatLngFromPlace
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.MarkerRepository
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.GeocodingDataSource.fetchLatLngFromPlace
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.RetrofitClient
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherInstanceRF
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.weatherAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
-import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
