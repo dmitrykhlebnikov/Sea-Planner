@@ -40,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
@@ -489,131 +490,133 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                 ShowBoats(context = context, boats = boatsToShow, onToggle = markerMode)
             }
-// The buttons for searching + markers + removing markers
-            Box(modifier = Modifier
-                .fillMaxWidth(),
-                //.padding(top = 130.dp),
-                contentAlignment = Alignment.TopStart) {
+            //buttons below:
 
-                Column {
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                    )
-                    Button(onClick = {
-                        homeScreenViewModel.toggleSearchMode()
-                    }) {
-                        if (searchMode) {
-                            Image(
-                                painter = painterResource(R.drawable.searchicon2),
-                                contentDescription = "Search icon",
-                                modifier = Modifier.size(40.dp)
-                            )
-                        } else {
-                            Image(
-                                painter = painterResource(R.drawable.searchicon),
-                                contentDescription = "Search icon",
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    //Toggle markers
-
-
-                    ToggleButtonForMarker(
-                        isActive = markerMode,
-                        onToggle = {
-                            markerMode = !markerMode
-                            selectedMarker = null
-                        },
-                        modifier = Modifier
-                    )
-                    Spacer(modifier = Modifier.height(5.dp))
-                    //Spacer(modifier = Modifier.height(5.dp))
-                    //Button to remove all Markers
-                    if (markers.isEmpty()) {
-                        Button(
-                            onClick = {
-
-                            },
-                            modifier = Modifier
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.bin),
-                                contentDescription = "Kan ikke fjerne noen markers",
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
-                    else {
-                        Button(
-                            onClick = {
-                                viewModel.removeAllMarkers()
-                            },
-                            modifier = Modifier
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.bin2),
-                                contentDescription = "Fjerner alle markers",
-                                modifier = Modifier.size(40.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // --- info + Recenter + Shows boats + Dropdown ---
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(),
+            if (!isLandscape) {
+                // The buttons for searching + markers + removing markers
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     //.padding(top = 130.dp),
-                contentAlignment = Alignment.TopEnd
-            ) {
-
-                Column(
-                    horizontalAlignment = Alignment.End
+                    contentAlignment = Alignment.TopStart
                 ) {
 
-                    Box(
-                        modifier = Modifier
-                            //.fillMaxWidth()
-                            .height(120.dp)
-                    )
-                    showHelp()
-                    //Button that recenters the map to the user
-                    findUser(
-                        onClick = {
-                            userLoc.lastLocation.addOnSuccessListener { position ->
-                                if(position != null) {
-                                    val userLatLng = LatLng(position.latitude, position.longitude)
-                                    cameraPositionState.move(
-                                        CameraUpdateFactory.newLatLng(userLatLng))
-                                }
-                            }
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(5.dp))
-                    Button(
-                        onClick = { boatMenuExpanded = !boatMenuExpanded },
-                        shape = RoundedCornerShape(50),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2)),
-                    ) {
+                    Column {
 
-                        Image(
-                            painter = painterResource(R.drawable.sailing_boat),
-                            contentDescription = "Show boat",
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp)
+                        )
+                        Button(onClick = {
+                            homeScreenViewModel.toggleSearchMode()
+                        }) {
+                            if (searchMode) {
+                                Image(
+                                    painter = painterResource(R.drawable.searchicon2),
+                                    contentDescription = "Search icon",
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(R.drawable.searchicon),
+                                    contentDescription = "Search icon",
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            }
+
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        //Toggle markers
+                        ToggleButtonForMarker(
+                            isActive = markerMode,
+                            onToggle = {
+                                markerMode = !markerMode
+                                selectedMarker = null
+                            },
                             modifier = Modifier.size(40.dp)
                         )
+                        Spacer(modifier = Modifier.height(5.dp))
+                        //Spacer(modifier = Modifier.height(5.dp))
+                        //Button to remove all Markers
+                        if (markers.isEmpty()) {
+                            Button(
+                                onClick = {
+
+                                },
+                                modifier = Modifier
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.bin),
+                                    contentDescription = "Kan ikke fjerne noen markers",
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    viewModel.removeAllMarkers()
+                                },
+                                modifier = Modifier
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.bin2),
+                                    contentDescription = "Fjerner alle markers",
+                                    modifier = Modifier.size(40.dp)
+                                )
+                            }
+                        }
                     }
                 }
 
-                // Custom made zoom buttons
-                if (!isLandscape){
+                // --- info + Recenter + Shows boats + Dropdown ---
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    //.padding(top = 130.dp),
+                    contentAlignment = Alignment.TopEnd
+                ) {
+
+                    Column(
+                        horizontalAlignment = Alignment.End
+                    ) {
+
+                        Box(
+                            modifier = Modifier
+                                //.fillMaxWidth()
+                                .height(120.dp)
+                        )
+                        showHelp(modifier = Modifier.size(50.dp))
+                        //Button that recenters the map to the user
+                        findUser(modifier = Modifier.size(40.dp),
+                            onClick = {
+                                userLoc.lastLocation.addOnSuccessListener { position ->
+                                    if (position != null) {
+                                        val userLatLng =
+                                            LatLng(position.latitude, position.longitude)
+                                        cameraPositionState.move(
+                                            CameraUpdateFactory.newLatLng(userLatLng)
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(5.dp))
+                        Button(
+                            onClick = { boatMenuExpanded = !boatMenuExpanded },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2)),
+                        ) {
+
+                            Image(
+                                painter = painterResource(R.drawable.sailing_boat),
+                                contentDescription = "Show boat",
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
+                    }
+                    // Custom made zoom buttons
                 Box(
                     modifier = Modifier
                         .fillMaxHeight(),
@@ -622,6 +625,134 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     customMadeZoomButtons(cameraPositionState)
                 }
                 }
+            } else {
+                // The buttons for searching + markers + removing markers
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    //.padding(top = 130.dp),
+                    contentAlignment = Alignment.TopStart
+                ) {
+
+                    Column {
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(100.dp)
+                        )
+                        Button(onClick = {
+                            homeScreenViewModel.toggleSearchMode()
+                        }) {
+                            if (searchMode) {
+                                Image(
+                                    painter = painterResource(R.drawable.searchicon2),
+                                    contentDescription = "Search icon",
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(R.drawable.searchicon),
+                                    contentDescription = "Search icon",
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+
+                        }
+                        Spacer(modifier = Modifier.height(5.dp))
+
+                        //Toggle markers
+
+
+                        ToggleButtonForMarker(
+                            isActive = markerMode,
+                            onToggle = {
+                                markerMode = !markerMode
+                                selectedMarker = null
+                            },
+                            modifier = Modifier.size(30.dp)
+                        )
+                        Spacer(modifier = Modifier.height(5.dp))
+                        //Spacer(modifier = Modifier.height(5.dp))
+                        //Button to remove all Markers
+                        if (markers.isEmpty()) {
+                            Button(
+                                onClick = {
+
+                                },
+                                modifier = Modifier
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.bin),
+                                    contentDescription = "Kan ikke fjerne noen markers",
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        } else {
+                            Button(
+                                onClick = {
+                                    viewModel.removeAllMarkers()
+                                },
+                                modifier = Modifier
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.bin2),
+                                    contentDescription = "Fjerner alle markers",
+                                    modifier = Modifier.size(30.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // --- info + Recenter + Shows boats + Dropdown ---
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    //.padding(top = 130.dp),
+                    contentAlignment = Alignment.TopEnd
+                ) {
+
+                    Column(
+                        horizontalAlignment = Alignment.End
+                    ) {
+
+                        Box(
+                            modifier = Modifier
+                                //.fillMaxWidth()
+                                .height(100.dp)
+                        )
+                        showHelp(modifier = Modifier.size(40.dp))
+                        //Button that recenters the map to the user
+                        findUser(modifier = Modifier.size(30.dp),
+                            onClick = {
+                                userLoc.lastLocation.addOnSuccessListener { position ->
+                                    if (position != null) {
+                                        val userLatLng =
+                                            LatLng(position.latitude, position.longitude)
+                                        cameraPositionState.move(
+                                            CameraUpdateFactory.newLatLng(userLatLng)
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(5.dp))
+                        Button(
+                            onClick = { boatMenuExpanded = !boatMenuExpanded },
+                            shape = RoundedCornerShape(50),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7B1FA2)),
+                        ) {
+
+                            Image(
+                                painter = painterResource(R.drawable.sailing_boat),
+                                contentDescription = "Show boat",
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
+                }
+            }
 
                 DropdownMenu(
                     expanded = boatMenuExpanded,
@@ -765,7 +896,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
             }
 
         }
-        }
     }
 
 
@@ -800,7 +930,7 @@ fun generateRandomWeatherData(option: String): WeatherData {
 fun ToggleButtonForMarker(
     modifier: Modifier,
     onToggle: (Boolean) -> Unit,
-    isActive: Boolean
+    isActive: Boolean,
 ) {
     var isAddMarkerMode by remember { mutableStateOf(false) }
     var selectedMarker by remember { mutableStateOf(false) }
@@ -818,14 +948,12 @@ fun ToggleButtonForMarker(
                 painter = painterResource(id = R.drawable.mapmarker),
                 contentDescription = "Can add a marker",
                 modifier = Modifier
-                    .size(40.dp)
             )
         } else {
             Image(
                 painter = painterResource(id = R.drawable.mapmarkerred),
                 contentDescription = "Can NOT add a marker",
-                modifier = Modifier
-                    .size(40.dp)
+                modifier = modifier
             )
         }
     }
@@ -864,16 +992,15 @@ fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
 @Composable
 fun findUser(
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     Button(
         onClick = onClick,
-        modifier = Modifier
     ) {
         Image(
             painter = painterResource(R.drawable.location),
             contentDescription = "Finner bruker på kartet",
-            modifier = modifier.size(40.dp),
+            modifier = modifier
         )
     }
 
@@ -929,7 +1056,9 @@ fun customMadeZoomButtons(cameraPositionState: CameraPositionState) {
 }
 
 @Composable
-fun showHelp() {
+fun showHelp(
+    modifier: Modifier
+) {
     var showHelpDialog by remember { mutableStateOf(false) }
     val scroller = rememberScrollState()
     Button (
@@ -944,7 +1073,7 @@ fun showHelp() {
             Image(
                 painter = painterResource(R.drawable.info),
                 contentDescription = "Help",
-                modifier = Modifier
+                modifier = modifier
                     .size(60.dp)
                     .clickable {
                         showHelpDialog = true
@@ -967,45 +1096,30 @@ fun showHelp() {
                         Modifier.verticalScroll(scroller)
                     ) {
                         Row {
-                            Image(
-                             painter = painterResource(R.drawable.searchicon),
-                                contentDescription = "Searchbar",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text("- Activates the searchbar")
+                            accessableImage(R.drawable.searchicon, "Searchbar")
+                            Text("Activates the searchbar")
                         }
+                        Divider()
                         Row {
-                            Image(
-                                painter = painterResource(R.drawable.mapmarkerred),
-                                contentDescription = "Marker",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text("- toggle marker mode")
+                            accessableImage(R.drawable.mapmarkerred, "Markermode")
+                            Text("toggle marker mode")
                         }
+                        Divider()
                         Row {
-                            Image(
-                                painter = painterResource(R.drawable.bin),
-                                contentDescription = "Bin",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text("- deletes the markers")
+                            accessableImage(R.drawable.bin, "bin")
+                            Text("deletes the markers")
                         }
+                        Divider()
                         Row {
-                            Image(
-                                painter = painterResource(R.drawable.location),
-                                contentDescription = "Recenter",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text("- recenters the map to the user")
+                            accessableImage(R.drawable.location, "location")
+                            Text("recenters the map to the user")
                         }
+                        Divider()
                         Row {
-                            Image(
-                                painter = painterResource(R.drawable.sailing_boat),
-                                contentDescription = "Boat",
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text("- shows list of different boates")
+                            accessableImage(R.drawable.sailing_boat, "boat")
+                            Text("shows list of different boates")
                         }
+                        Divider()
                     }
 
                 }
@@ -1041,4 +1155,16 @@ fun FilterRow(
 
 fun roundLatLng(latLng: Double): Double {
     return String.format("%.4f", latLng).toDouble()
+}
+
+@Composable
+fun accessableImage(imageResId: Int, contentDesc: String?) {
+    val fontScale = LocalDensity.current.fontScale
+    val imageSize = 20.dp * fontScale
+
+    Image(
+        painter = painterResource(id = imageResId),
+        contentDescription = contentDesc,
+        modifier = Modifier.size(imageSize)
+    )
 }
