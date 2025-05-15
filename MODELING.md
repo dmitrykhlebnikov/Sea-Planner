@@ -108,5 +108,5 @@ sequenceDiagram
 ```
 
 ## Class diagram
-![KlasseDiagramIN2000 drawio](https://github.uio.no/IN2000-V25/team-40/assets/11232/3e07fa65-9d60-473f-afc3-10e37799c0a9)
 
+![KlasseDiagramIN2000 drawio](https://github.uio.no/IN2000-V25/team-40/assets/11232/5a90182e-99c0-4893-9681-84892d2d261b)
