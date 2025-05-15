@@ -48,9 +48,11 @@ The application is made in Kotlin using Jetpack Compose. It is built around [MET
 -  Write more tests
 
 
-### Libraries used
+## Libraries and other resources we have used
 
 [JGribX](https://github.com/spidru/JGribX) GRIB decoder/parser
+
+
 
 
 
