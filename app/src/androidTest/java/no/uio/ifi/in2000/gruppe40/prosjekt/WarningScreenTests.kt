@@ -29,9 +29,10 @@ import io.mockk.just
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.map.InteractableMarkers
+import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertProperties
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Geometry
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -52,6 +53,7 @@ class WarningScreenTests {
     @Test
     fun mapView_callsFetchMetalerts_andDisplaysPolygon() = runTest {
         val fakeViewModel = mockk<WeatherViewModel>(relaxed = true)
+        val fakeHomeScreenViewModel = mockk<HomeScreenViewModel>(relaxed = true)
 
         val testPolygon = AlertPolygon(
             coordinates = listOf(LatLng(60.0, 5.0), LatLng(61.0, 6.0)),
@@ -85,7 +87,10 @@ class WarningScreenTests {
 
         // Setter inn MapView
         composeTestRule.setContent {
-            MapView(viewModel = fakeViewModel)
+            MapView(
+                viewModel = fakeViewModel,
+                homeScreenViewModel = fakeHomeScreenViewModel
+            )
         }
 
         // Vent på at alle koroutiner og asynkrone handlinger skal fullføres
