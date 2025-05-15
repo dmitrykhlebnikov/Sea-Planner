@@ -6,14 +6,18 @@ import kotlin.math.atan2
 import kotlin.math.sqrt
 
 class Wind(
-    val gribFile: GribFile
+    private val gribFile: GribFile
 ) {
     // bruker java.util.Calendar og ikke default kotlin android.Calendar!!!
-    // APCP: Total precipitation, UGRD: ucompnent of wind, VGRD: vcomponent of wind
+    // uses java.util.Calendar and not the default kotlin android.Calendar!!!
+    // APCP: Total precipitation, UGRD: ucomponent of wind, VGRD: vcomponent of wind
     // Dato: relativt til gribfil, typisk denne dagen + et par i fremtiden
-    // Ltvid: APCP: Total precipitation, UGRD: ucompnent of wind, VGRD: vcomponent of wind
+    // Date: relevant to gribfile, typically this day + a pair in the future
+    // Ltvid: APCP: Total precipitation, UGRD: ucomponent of wind, VGRD: vcomponent of wind
     // Koordinater mellom lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
+    // Coordinates between lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
     // returnerer nedbør og fart av vind i 2 retninger
+    // returns precipitation and velocity of wind in two directions
 
 
     fun getTotalPrecipitation(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
