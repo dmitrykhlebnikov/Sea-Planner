@@ -51,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -276,8 +277,14 @@ fun GribRangeSlider(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ){
+            //Text(text = "${roundFloat(sliderValue.value)}")
             Text(text = "${sliderValue.value.roundToInt()}")
         }
 
     }
 }
+
+/*
+fun roundFloat(number: Float): Double {
+    return String.format("%.2f", number).toDouble()
+}*/

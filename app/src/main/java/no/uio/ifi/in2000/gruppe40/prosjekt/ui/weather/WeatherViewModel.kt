@@ -26,8 +26,6 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherResponse
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.generateRandomWeatherData
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -320,12 +318,9 @@ class WeatherViewModel : ViewModel() {
     var selectedOption by mutableStateOf("Værforhold")
         private set
 
-    var weatherData by mutableStateOf(WeatherData(emptyList(), emptyList()))
-        private set
 
     fun updateSelectedOption(option: String) {
         selectedOption = option
-        weatherData = generateRandomWeatherData(option) // Update weather data
     }
 
     var alertPolygons by mutableStateOf<List<AlertPolygon>>(emptyList())

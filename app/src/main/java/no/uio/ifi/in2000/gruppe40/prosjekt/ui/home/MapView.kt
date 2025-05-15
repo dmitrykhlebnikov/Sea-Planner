@@ -64,9 +64,6 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Current
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherArrow
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherData
-import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherPoint
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
@@ -220,7 +217,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     }
 
 
-    val weatherData = viewModel.weatherData // Get data from ViewModel
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.Bottom,
@@ -898,33 +894,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
         }
     }
-
-
-
-fun generateRandomWeatherData(option: String): WeatherData {
-    val points = mutableListOf<WeatherPoint>()
-    val arrows = mutableListOf<WeatherArrow>()
-
-    for (i in 1..10) {
-        val latLng = LatLng(60.40 + Random.nextDouble(-0.05, 0.05), 5.27 + Random.nextDouble(-0.05, 0.05))
-
-        if (option == "nedbør" || option == "bølgehøyde") {
-            points.add(WeatherPoint(latLng, Random.nextDouble(5.0, 10.0)))
-        }
-
-        if (option == "vind" || option == "strøm") {
-            val direction = Random.nextDouble(0.0, 360.0)
-            val strength = Random.nextDouble(1.0, 10.0)
-            val endLatLng = LatLng(
-                latLng.latitude + 0.01 * cos(Math.toRadians(direction)),
-                latLng.longitude + 0.01 * sin(Math.toRadians(direction))
-            )
-            arrows.add(WeatherArrow(listOf(latLng, endLatLng), strength))
-        }
-    }
-
-    return WeatherData(points, arrows)
-}
 
 // toggle on/off function for the markers
 @Composable
