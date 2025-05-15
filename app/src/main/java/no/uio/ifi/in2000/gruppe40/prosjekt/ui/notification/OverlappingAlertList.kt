@@ -37,7 +37,7 @@ fun OverlappingAlertList(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Varsel: ${alert.properties.eventAwarenessName ?: "Ukjent"}, ${alert.properties.area ?: "Ukjent område"}",
+                                text = "Varsel: ${alert.properties.eventAwarenessName}, ${alert.properties.area}",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }

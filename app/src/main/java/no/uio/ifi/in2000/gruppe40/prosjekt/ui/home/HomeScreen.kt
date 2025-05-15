@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,9 +89,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                //.padding(10.dp)
                 .background(MaterialTheme.colorScheme.background),
-            //verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (!isLandscape) {
@@ -99,13 +98,12 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                 ) {
                     Text(
                         text = "SEA PLANNER",
-                        //style = MaterialTheme.typography.headlineSmall,
                     )
 
                     Spacer(modifier = Modifier.width(8.dp))
 
                     Image(
-                        painter = painterResource(id = R.drawable.fishing), // your app icon
+                        painter = painterResource(id = R.drawable.fishing), // the app icon
                         contentDescription = "Boat icon",
                         modifier = Modifier.size(20.dp)
                     )
@@ -113,39 +111,20 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
             }
 
 
-            // Styled Search Field
-
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                //.clip(RoundedCornerShape(12.dp))
-                //.background(Color.White)
             ) {
                 savableStateHolder.SaveableStateProvider(key = "MapView") {
                     MapView(weatherviewModel, homeScreenViewModel)
                 }
 
-
                 Row(
                     Modifier
                         .fillMaxWidth(),
                 ) {
-                    /*
-                    Box(
-                        Modifier.fillMaxWidth(0.3f)
-                    )*/
 
-                    //Button(onClick = {
-                    //    searchMode = !searchMode
-                    //}) {
-                    /*
-                    Image(
-                        painter = painterResource(R.drawable.searchicon),
-                        contentDescription = "Search icon",
-                        modifier = Modifier.size(30.dp)
-                    )*/
-                    //}
-
+                    // if the search button is on, display search bar
                     if (searchMode) {
                         Box(
                             modifier = Modifier
@@ -171,13 +150,12 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                                     unfocusedIndicatorColor = Color.Gray,
                                     cursorColor = MaterialTheme.colorScheme.primary
                                 ),
-                                //shape = RoundedCornerShape(12.dp)
                             )
                         }
 
                     }
-                    // Dropdown menu
-                    //Box(modifier = Modifier.fillMaxWidth()) {
+
+                    // if the search button is off, removes the search bar from display
                     if (!searchMode) {
                         OutlinedButton(
                             onClick = { expanded = !temporaryDisable },
@@ -205,15 +183,10 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
 
                         }
                     }
-
-
-
-
                     DropdownMenu(
                         expanded = expanded,
                         onDismissRequest = { expanded = false },
                         modifier = Modifier
-                            //.background(MaterialTheme.colorScheme.surface)
                             .border(1.dp, Color.Black, RoundedCornerShape(8.dp))
                     ) {
                         options.forEach { option ->
@@ -235,7 +208,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                 }
             }
 
-            // Map view in card
+            // Displays the map view component
             Card(
                 modifier = Modifier
                     .fillMaxSize()
@@ -267,14 +240,14 @@ fun GribRangeSlider(
             modifier = Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center
         ){
-            //Text(text = "${roundFloat(sliderValue.value)}")
-            Text(text = "${sliderValue.value.roundToInt()}")
+            Text(text = "${roundFloat(sliderValue.value)}")
         }
 
     }
 }
 
-/*
+// returns a double, limits amount of decimals to 1
+@SuppressLint("DefaultLocale")
 fun roundFloat(number: Float): Double {
-    return String.format("%.2f", number).toDouble()
-}*/
+    return String.format("%.1f", number).toDouble()
+}

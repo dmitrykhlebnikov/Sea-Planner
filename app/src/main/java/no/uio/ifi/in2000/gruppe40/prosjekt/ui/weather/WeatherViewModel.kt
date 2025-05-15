@@ -20,7 +20,6 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.MarkerRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertAPI
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.WeatherRetrofit

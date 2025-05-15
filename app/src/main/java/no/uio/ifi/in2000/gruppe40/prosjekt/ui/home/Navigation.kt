@@ -1,8 +1,6 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.content.res.Configuration
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -26,15 +24,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreen
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.LoadingScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigator() {
     val navController = rememberNavController()

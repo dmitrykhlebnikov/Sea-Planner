@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -25,9 +26,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -99,13 +100,12 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     val context = LocalContext.current
     val boatViewModel: BoatViewModel = viewModel()
     val gribRepository by homeScreenViewModel.gribRepositoryState.collectAsState()
-    var osloGribObjectList = gribRepository.osloList
-    var westNorGribObjectList = gribRepository.westNorList
+    val osloGribObjectList = gribRepository.osloList
+    val westNorGribObjectList = gribRepository.westNorList
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var boatMenuExpanded by  remember { mutableStateOf(false) }
-
 
     // Boats:
     val allBoats        by boatViewModel.allBoats.collectAsState()
@@ -116,7 +116,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     val commercialBoats by boatViewModel.commercialBoats.collectAsState()
     val medicalBoats    by boatViewModel.medicalBoats.collectAsState()
     val divingBoats     by boatViewModel.divingBoats.collectAsState()
-    
 
 
     val initialZoomPosition by viewModel.initialZoomPosition.collectAsState()
@@ -187,8 +186,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
         }
     }
 
-
-    var menuExpanded     by rememberSaveable { mutableStateOf(false) }
     var showAll          by rememberSaveable { mutableStateOf(false) }
     var showFishing      by rememberSaveable { mutableStateOf(false) }
     var showTowing       by rememberSaveable { mutableStateOf(false) }
@@ -262,7 +259,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 val todayDateAndTime: Calendar = Calendar.getInstance()
                 var coordinateStep = 0.30
 
-                val higherGribValue = homeScreenViewModel.upperValue.value
+                val higherGribValue = homeScreenViewModel.upperValue.floatValue
 
                 val osloWind = osloGribObjectList.getOrNull(1) as? Wind
                 val westNorWind = westNorGribObjectList.getOrNull(1) as? Wind
@@ -270,7 +267,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                 // Draw heatmaps for rain and wave height
                 if (viewModel.selectedOption == "nedbør" && osloWind != null && westNorWind != null) {
-                    homeScreenViewModel.maxSliderValue.value = 2f
+                    homeScreenViewModel.maxSliderValue.floatValue = 2f
 
                     var lat = 58.9
 
@@ -309,10 +306,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
 
                 if (viewModel.selectedOption == "bølgehøyde") {
-                    var osloWaves = osloGribObjectList.get(2) as Waves
-                    var westNorWaves = westNorGribObjectList.get(2) as Waves
+                    val osloWaves = osloGribObjectList[2] as Waves
+                    val westNorWaves = westNorGribObjectList[2] as Waves
 
-                    homeScreenViewModel.maxSliderValue.value = 2f
+                    homeScreenViewModel.maxSliderValue.floatValue = 2f
 
                     var lat = 58.9
 
@@ -353,19 +350,19 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                 // Draw arrows for wind and current
                 if (viewModel.selectedOption == "vind") {
-                    var osloWind = osloGribObjectList.get(1) as Wind
-                    var westNorWind = westNorGribObjectList.get(1) as Wind
+                    val osloWindObject = osloGribObjectList[1] as Wind
+                    val westNorWindObject = westNorGribObjectList[1] as Wind
                     coordinateStep = 0.30
-                    homeScreenViewModel.maxSliderValue.value = 60f
+                    homeScreenViewModel.maxSliderValue.floatValue = 60f
 
                     var lat = 58.9
 
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            val wind = osloWind.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
+                            val wind = osloWindObject.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
                             if (wind < higherGribValue) {
-                                WindArrow(context, osloWind, todayDateAndTime, lat, lon)
+                                WindArrow(context, osloWindObject, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
                                     DangerZone(lat, lon)
                                 }
@@ -380,9 +377,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            val wind = westNorWind.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
+                            val wind = westNorWindObject.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
                             if (wind > 0 && wind < 30) {
-                                WindArrow(context, westNorWind, todayDateAndTime, lat, lon)
+                                WindArrow(context, westNorWindObject, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
                                     DangerZone(lat, lon)
                                 }
@@ -394,10 +391,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
 
                 if (viewModel.selectedOption == "strøm") {
-                    var osloCurrent = osloGribObjectList.get(0) as Current
-                    var westNorCurrent = westNorGribObjectList.get(0) as Current
+                    val osloCurrent = osloGribObjectList[0] as Current
+                    val westNorCurrent = westNorGribObjectList[0] as Current
 
-                    homeScreenViewModel.maxSliderValue.value = 2f
+                    homeScreenViewModel.maxSliderValue.floatValue = 2f
 
                     var lat = 58.9
                     coordinateStep = 0.30
@@ -526,12 +523,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                         //Toggle markers
                         ToggleButtonForMarker(
-                            isActive = markerMode,
+                            modifier = Modifier.size(40.dp),
                             onToggle = {
                                 markerMode = !markerMode
                                 selectedMarker = null
-                            },
-                            modifier = Modifier.size(40.dp)
+                            }
                         )
                         Spacer(modifier = Modifier.height(5.dp))
                         //Spacer(modifier = Modifier.height(5.dp))
@@ -583,9 +579,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                                 //.fillMaxWidth()
                                 .height(120.dp)
                         )
-                        showHelp(modifier = Modifier.size(50.dp))
+                        ShowHelp(modifier = Modifier.size(50.dp))
                         //Button that recenters the map to the user
-                        findUser(modifier = Modifier.size(40.dp),
+                        FindUser(modifier = Modifier.size(40.dp),
                             onClick = {
                                 userLoc.lastLocation.addOnSuccessListener { position ->
                                     if (position != null) {
@@ -618,7 +614,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             .fillMaxHeight(),
                         contentAlignment = Alignment.BottomEnd
                     ) {
-                        customMadeZoomButtons(cameraPositionState)
+                        CustomMadeZoomButtons(cameraPositionState)
                     }
                 }
             } else {
@@ -661,12 +657,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
 
                         ToggleButtonForMarker(
-                            isActive = markerMode,
+                            modifier = Modifier.size(30.dp),
                             onToggle = {
                                 markerMode = !markerMode
                                 selectedMarker = null
-                            },
-                            modifier = Modifier.size(30.dp)
+                            }
                         )
                         Spacer(modifier = Modifier.height(5.dp))
                         //Spacer(modifier = Modifier.height(5.dp))
@@ -718,9 +713,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                                 //.fillMaxWidth()
                                 .height(100.dp)
                         )
-                        showHelp(modifier = Modifier.size(40.dp))
+                        ShowHelp(modifier = Modifier.size(40.dp))
                         //Button that recenters the map to the user
-                        findUser(modifier = Modifier.size(30.dp),
+                        FindUser(modifier = Modifier.size(30.dp),
                             onClick = {
                                 userLoc.lastLocation.addOnSuccessListener { position ->
                                     if (position != null) {
@@ -768,7 +763,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     }
                 }
 
-                Divider()
+                HorizontalDivider()
                 FilterRow("Fiskebåter", imageResId = R.drawable.fishboat, showFishing) {
                     showFishing = it; if (it) showAll = false
                 }
@@ -800,8 +795,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
             selectedMarker?.let { thisMarker ->
                 if (!markerMode) {
                     var newName by remember { mutableStateOf(thisMarker.name) }
-                    var offsetX by remember { mutableStateOf(0f) }
-                    var offsetY by remember { mutableStateOf(0f) }
+                    var offsetX by remember { mutableFloatStateOf(0f) }
+                    var offsetY by remember { mutableFloatStateOf(0f) }
                     var showTextField by remember { mutableStateOf(false) }
                     Box(
                         modifier = Modifier
@@ -845,7 +840,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                                         )
                                     )
                                 } else {
-                                    Text(text = "${thisMarker.name}",
+                                    Text(text = thisMarker.name,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.clickable {
                                             showTextField = true
@@ -853,7 +848,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                                 }
 
 
-                                Divider()
+                                HorizontalDivider()
                                 Text("Lat: ${roundLatLng(thisMarker.position.latitude)}")
                                 Text("Lng: ${roundLatLng(thisMarker.position.longitude)}")
 
@@ -896,10 +891,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 fun ToggleButtonForMarker(
     modifier: Modifier,
     onToggle: (Boolean) -> Unit,
-    isActive: Boolean,
 ) {
     var isAddMarkerMode by remember { mutableStateOf(false) }
-    var selectedMarker by remember { mutableStateOf(false) }
 
 
     Button(
@@ -926,37 +919,7 @@ fun ToggleButtonForMarker(
 }
 
 @Composable
-fun rememberMapProperties(): Pair<MapProperties, CameraPositionState> {
-    val context = LocalContext.current
-    var mapProperties by remember { mutableStateOf(MapProperties(isMyLocationEnabled = false)) }
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
-    }
-
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (isGranted) {
-            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        // Request location permission if needed
-        if (ContextCompat.checkSelfPermission(
-                context, Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
-            mapProperties = mapProperties.copy(isMyLocationEnabled = true)
-        } else {
-            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-        }
-    }
-
-    return Pair(mapProperties, cameraPositionState)
-}
-@Composable
-fun findUser(
+fun FindUser(
     onClick: () -> Unit,
     modifier: Modifier
 ) {
@@ -988,7 +951,7 @@ fun CopyValuesFromButton(text: String) {
 }
 
 @Composable
-fun customMadeZoomButtons(cameraPositionState: CameraPositionState) {
+fun CustomMadeZoomButtons(cameraPositionState: CameraPositionState) {
     val coroutineScope = rememberCoroutineScope()
 
     Column(
@@ -1022,7 +985,7 @@ fun customMadeZoomButtons(cameraPositionState: CameraPositionState) {
 }
 
 @Composable
-fun showHelp(
+fun ShowHelp(
     modifier: Modifier
 ) {
     var showHelpDialog by remember { mutableStateOf(false) }
@@ -1062,30 +1025,30 @@ fun showHelp(
                         Modifier.verticalScroll(scroller)
                     ) {
                         Row {
-                            accessableImage(R.drawable.searchicon, "Searchbar")
+                            AccessableImage(R.drawable.searchicon, "Searchbar")
                             Text("Activates the searchbar")
                         }
-                        Divider()
+                        HorizontalDivider()
                         Row {
-                            accessableImage(R.drawable.mapmarkerred, "Markermode")
+                            AccessableImage(R.drawable.mapmarkerred, "Markermode")
                             Text("toggle marker mode")
                         }
-                        Divider()
+                        HorizontalDivider()
                         Row {
-                            accessableImage(R.drawable.bin, "bin")
+                            AccessableImage(R.drawable.bin, "bin")
                             Text("deletes the markers")
                         }
-                        Divider()
+                        HorizontalDivider()
                         Row {
-                            accessableImage(R.drawable.location, "location")
+                            AccessableImage(R.drawable.location, "location")
                             Text("recenters the map to the user")
                         }
-                        Divider()
+                        HorizontalDivider()
                         Row {
-                            accessableImage(R.drawable.sailing_boat, "boat")
+                            AccessableImage(R.drawable.sailing_boat, "boat")
                             Text("shows list of different boates")
                         }
-                        Divider()
+                        HorizontalDivider()
                     }
 
                 }
@@ -1119,12 +1082,13 @@ fun FilterRow(
     )
 }
 
+@SuppressLint("DefaultLocale")
 fun roundLatLng(latLng: Double): Double {
     return String.format("%.4f", latLng).toDouble()
 }
 
 @Composable
-fun accessableImage(imageResId: Int, contentDesc: String?) {
+fun AccessableImage(imageResId: Int, contentDesc: String?) {
     val fontScale = LocalDensity.current.fontScale
     val imageSize = 20.dp * fontScale
 

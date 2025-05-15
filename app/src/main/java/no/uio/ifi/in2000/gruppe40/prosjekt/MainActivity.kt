@@ -7,9 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
-import androidx.lifecycle.viewmodel.compose.viewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.AppNavigator
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.AppNavigator
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.Gruppe_40_prosjektTheme
 
 class MainActivity : ComponentActivity() {

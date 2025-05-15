@@ -95,7 +95,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                     .align(Alignment.CenterHorizontally)
                     .padding(10.dp)
             )
-            Divider()
+            HorizontalDivider()
         }
         Row(
             modifier = Modifier
@@ -103,7 +103,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
             .padding(10.dp),
         ) {
                 Text(
-                    "${choosenItem}",
+                    choosenItem,
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier
                 )
@@ -149,27 +149,26 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 
 
 
-        Divider()
+        HorizontalDivider()
 
         //Errorscreen
         if (errorMessage != null) {
             Text(
-                "${errorMessage}",
+                "$errorMessage",
                 Modifier.padding(16.dp)
             )
         }
 
-        LazyColumn(
-        ) {
+        LazyColumn {
             items(days) { item ->
                 val date = item.date.substring(0,10)
-                val temp = item.temperature.toInt()
+                item.temperature.toInt()
                 WeatherCard(
                     forecast = item,
                     symbolCode = item.symbolCode,
                     onClick = {
-                        clickedDate ->
-                        viewModel.setSelectedDate(date)
+
+                    viewModel.setSelectedDate(date)
                         //viewModel.openDialog(clickedDate)
                         viewModel.openDialog()
 
@@ -201,14 +200,14 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text("Time-for-time værvarsel", fontWeight = FontWeight.Bold)
-                            Divider()
-                            Text("${selectedDay}", fontWeight = FontWeight.Bold)
+                            HorizontalDivider()
+                            Text("$selectedDay", fontWeight = FontWeight.Bold)
                         }
                     }
 
                 },
                 text = {
-                    LazyColumn() {
+                    LazyColumn {
                         val now = Instant.now()
                         val filteredForecast = forecast.filter { item ->
                             try {
@@ -223,7 +222,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                             HourlyForecastCard(
                                 forecast = item,
                                 date = item.date,
-                                temperature = item.temperature,
                                 symbolCode = item.symbolCode,
                                 windSpeed = item.windSpeed,
                                 windDirection = item.windDirection
@@ -273,7 +271,7 @@ fun WeatherCard(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                     .align(Alignment.CenterHorizontally))
-                Divider()
+                HorizontalDivider()
                 Text(text = "${temp}°C",
                     fontSize = 20.sp,
                     modifier = Modifier
@@ -303,12 +301,12 @@ fun WeatherCard(
 fun HourlyForecastCard(
     forecast: WeatherForecast,
     date: String,
-    temperature: Double,
     symbolCode: String,
     windSpeed: Double,
-    windDirection: Double) {
+    windDirection: Double
+) {
 
-    val darkOrLightPic = themedIcons(symbolCode)
+    themedIcons(symbolCode)
     val timeFormatted = try {
         val parsed = Instant.parse(date)
         val formatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -336,7 +334,7 @@ fun HourlyForecastCard(
             Text(timeFormatted, fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(10.dp))
-            Divider()
+            HorizontalDivider()
             Row {
                 Image(
                     painter = painterResource(themedIcons("thermometer")),
@@ -356,9 +354,9 @@ fun HourlyForecastCard(
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.size(10.dp))
-                Text("${windSpeed} m/s")
+                Text("$windSpeed m/s")
             }
-            rotatableWindArrow(windDirection)
+            RotatableWindArrow(windDirection)
         }
 
             Box {
@@ -380,7 +378,7 @@ fun HourlyForecastCard(
 }
 
 @Composable
-fun rotatableWindArrow(direction: Double) {
+fun RotatableWindArrow(direction: Double) {
     Image(
         painter = painterResource(themedIcons("black_arrow")),
         contentDescription = "icon indicating wind direction",
