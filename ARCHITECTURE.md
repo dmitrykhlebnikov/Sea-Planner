@@ -40,5 +40,19 @@ Target SDK 35 is the default for android studio projects and is the recommended 
 
 The application is made in Kotlin using Jetpack Compose. It is built around [MET APIes](https://api.met.no/) such as "GribFiles", "Kuling- og farevarsler" and "Weather". We have used an additional API from [BarentsWatch](https://nais.kystverket.no/?lang=en) to show boats on the map. The data is fetched using `Retrofit`, and then processed in repositories such as `GribRepository`, `BoatRepository`, `WeatherRepository` etc. The data from GRIB files is extracted by using a GRIB decoder [JGribX](https://github.com/spidru/JGribX), more specifically we have used it as a library and it is located under the `libs` folder as `jgribx-jdk8.jar`. GRIB and any other data is stored in the UI layer in the viewmodels for for most of the screens.`HomeScreen` and `MapView` are the most important screens/files in the code, and their viewmodels: `HomeScreenViewModel` and `WeatherViewModel`. 
 
-### Technological debt
+### Technological debt/ Further improving code
+
+-  HomeScreen should just use one viewmodel HomeScreenViewModel
+-  MapView should just use one viewmodel WeatherViewmodel
+-  WarningScreen uses WeatherViewModel, should have its own viewmodel
+-  Write more tests
+
+
+### Libraries used
+
+[JGribX](https://github.com/spidru/JGribX) GRIB decoder/parser
+
+
+
+
 
