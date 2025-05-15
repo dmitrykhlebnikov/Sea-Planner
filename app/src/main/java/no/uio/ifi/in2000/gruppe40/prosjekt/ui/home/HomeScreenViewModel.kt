@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow

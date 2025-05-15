@@ -361,7 +361,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         var lon = 9.8
                         while (lon <= 11.2) {
                             val wind = osloWindObject.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
-                            if (wind < higherGribValue) {
+                            if (wind > 0 && wind < 30) {
                                 WindArrow(context, osloWindObject, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
                                     DangerZone(lat, lon)

@@ -46,7 +46,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.draw.alpha
-import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScreenViewModel) {
@@ -84,7 +83,6 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     if (isLoading) {
         LoadingScreen()
     } else {
-
     val higherGribValue = homeScreenViewModel.upperValue
         Column(
             modifier = Modifier
