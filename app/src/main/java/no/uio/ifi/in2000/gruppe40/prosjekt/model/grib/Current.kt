@@ -15,7 +15,7 @@ class Current(
     // Coordinates WestNor: LatLon Grid  (52x103) lat: 57.9 to 63.0  (dy 0.05) lon: 4.45 to 7.0  (dx 0.05)
     // returns speed in two directions, of which we can calculate both direction and velocity
 
-    fun getCurrentUComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
+    private fun getCurrentUComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
         val parameterCode = "UOGRD"
         val gribRecord = gribFile.getRecord(forecastDate, parameterCode, ltvid)
         val uComponent = gribRecord.getValue(latitude, longitude)
@@ -23,7 +23,7 @@ class Current(
         return uComponent
     }
 
-    fun getCurrentVComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
+    private fun getCurrentVComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
         val parameterCode = "VOGRD"
         val gribRecord = gribFile.getRecord(forecastDate, parameterCode, ltvid)
         val vComponent = gribRecord.getValue(latitude, longitude)

@@ -16,9 +16,6 @@ import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.MapView
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationCard
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +30,9 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.marker.InteractableMarkers
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertProperties
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Geometry
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningCard
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningScreen
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -44,7 +44,7 @@ class WarningScreenTests {
     @Test
     fun warningScreen_showsLoadingText() {
         composeTestRule.setContent {
-            NotificationScreen()
+            WarningScreen()
         }
 
         composeTestRule.onNodeWithText("Henter data...").assertExists()
@@ -83,7 +83,7 @@ class WarningScreenTests {
         coEvery { fakeViewModel.fetchMetalerts() } just Runs
         every { fakeViewModel.alertPolygons } returns listOf(testPolygon)
         every { fakeViewModel.selectedAlerts } returns emptyList()
-        every { fakeViewModel.the_markers } returns mockMarkersFlow
+        every { fakeViewModel.theMarkersOfThemap } returns mockMarkersFlow
 
         // Setter inn MapView
         composeTestRule.setContent {
@@ -127,7 +127,7 @@ class WarningScreenTests {
         composeTestRule.setContent {
             var selectedNotification by remember { mutableStateOf<Feature?>(null) }
 
-            NotificationCard(
+            WarningCard (
                 feature = testFeature,
                 eventAwarenessName = "Flomfare",
                 area = "Oslo",
@@ -136,7 +136,7 @@ class WarningScreenTests {
             )
 
             selectedNotification?.let {
-                NotificationDetailDialog(it) { selectedNotification = null }
+                WarningDetailDialog(it) { selectedNotification = null }
             }
         }
 

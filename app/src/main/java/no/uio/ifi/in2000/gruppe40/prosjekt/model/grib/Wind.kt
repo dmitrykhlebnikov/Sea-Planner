@@ -24,7 +24,7 @@ class Wind(
         return precipitation
     }
 
-    fun getWindUComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
+    private fun getWindUComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
         val parameterCode = "UGRD"
         val gribrecord = gribFile.getRecord(forecastDate, parameterCode, ltvid)
         val uComponent = gribrecord.getValue(latitude, longitude)
@@ -32,7 +32,7 @@ class Wind(
         return uComponent
     }
     
-    fun getWindVComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
+    private fun getWindVComponent(forecastDate: Calendar, ltvid: String, latitude: Double, longitude: Double): Double {
         val parameterCode = "VGRD"
         val gribrecord = gribFile.getRecord(forecastDate, parameterCode, ltvid)
         val vComponent = gribrecord.getValue(latitude, longitude)

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- endrer denne slik at google maps funker-->
     <style name="Theme.Gruppe_40_prosjekt" parent="Theme.AppCompat.Light.DarkActionBar" />
 </resources>

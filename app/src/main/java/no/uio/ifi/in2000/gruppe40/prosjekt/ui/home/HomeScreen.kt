@@ -59,6 +59,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
     val savableStateHolder = rememberSaveableStateHolder()
     val isLoading by homeScreenViewModel.isLoading.collectAsState()
+    val higherGribValue = homeScreenViewModel.upperValue
 
     //Internett-Error Dialog
     var showDialog by remember { mutableStateOf(false) }
@@ -83,7 +84,6 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     if (isLoading) {
         LoadingScreen()
     } else {
-    val higherGribValue = homeScreenViewModel.upperValue
         Column(
             modifier = Modifier
                 .fillMaxSize()
