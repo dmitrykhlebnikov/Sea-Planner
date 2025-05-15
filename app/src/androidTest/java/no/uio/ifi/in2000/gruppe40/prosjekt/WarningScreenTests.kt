@@ -35,13 +35,13 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Geometry
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
-class NotificationScreenTests {
+class WarningScreenTests {
 
     @get:Rule
     val composeTestRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun notificationScreen_showsLoadingText() {
+    fun warningScreen_showsLoadingText() {
         composeTestRule.setContent {
             NotificationScreen()
         }
@@ -98,7 +98,7 @@ class NotificationScreenTests {
     }
 
     @Test
-    fun notificationCard_opensDetailDialog_onClick() = runTest {
+    fun warningCard_opensDetailDialog_onClick() = runTest {
         val testFeature = Feature(
             properties = AlertProperties(
                 title = "Testvarsel",
