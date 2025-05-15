@@ -38,7 +38,6 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 
-
 @Composable
 fun WarningScreen() {
 
@@ -96,7 +95,6 @@ fun WarningScreen() {
         )
     }
 }
-
 
 @Composable
 fun WarningCard(
