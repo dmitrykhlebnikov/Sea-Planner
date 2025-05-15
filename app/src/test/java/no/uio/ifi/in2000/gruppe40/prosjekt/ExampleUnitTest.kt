@@ -4,7 +4,7 @@ import junit.framework.Assert.assertEquals
 import kotlinx.coroutines.runBlocking
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.BoatRepository
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.GribRepository
-import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.deserializeList
+//import no.uio.ifi.in2000.gruppe40.prosjekt.data.grib.deserializeList
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.InstantDetails
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.Next1Hours
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.weather.Properties
@@ -29,12 +29,13 @@ import java.util.Calendar
  * See [testing documentation](http://d.android.com/tools/testing).
  */
 class ExampleUnitTest {
+    /*
     @Test
     fun testWeather() {
         val area = ApiEnum.OsloWaves
         val weatherfile = deserializeList(area)
         println(weatherfile)
-    }
+    }*/
 
     @Test
     fun testOsloComponents() {

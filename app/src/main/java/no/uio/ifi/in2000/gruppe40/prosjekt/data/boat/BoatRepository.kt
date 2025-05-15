@@ -37,12 +37,12 @@ class BoatRepository {
     }
 
     fun getLawEnforcmentBoats(): List <Boat> {
-        val enforcmentboats = boatRepository.filter { it.shipType?.toInt() == 35 and 55 }
+        val enforcmentboats = boatRepository.filter { it.shipType?.toInt() == 35 || it.shipType?.toInt() == 55 }
         return enforcmentboats
     }
 
     fun getDivingBoats(): List <Boat> {
-        val divingboats = boatRepository.filter { it.shipType?.toInt() == 3 and 34 }
+        val divingboats = boatRepository.filter { it.shipType?.toInt() == 3 || it.shipType?.toInt() == 34 }
         return divingboats
     }
 

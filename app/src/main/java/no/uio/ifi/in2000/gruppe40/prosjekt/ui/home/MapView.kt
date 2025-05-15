@@ -235,8 +235,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     myLocationButtonEnabled = false,
                     zoomControlsEnabled = false
                 ),
-                onMapClick = {
-                    latLng ->
+                onMapClick = { latLng ->
                     keyController?.hide()
                     selectedMarker = null
                     if (markerMode) {
@@ -286,7 +285,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            val precipation = osloWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon)
+                            val precipation =
+                                osloWind.getTotalPrecipitation(todayDateAndTime, "TGL", lat, lon)
                             if (precipation > 0 && precipation < 100) {
                                 PrecipationHeatMap(osloWind, todayDateAndTime, lat, lon)
                                 if (precipation > higherGribValue) {
@@ -302,7 +302,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            val precipation = westNorWind.getTotalPrecipitation(todayDateAndTime,"TGL", lat, lon)
+                            val precipation =
+                                westNorWind.getTotalPrecipitation(todayDateAndTime, "TGL", lat, lon)
                             if (precipation > 0 && precipation < 100) {
                                 PrecipationHeatMap(westNorWind, todayDateAndTime, lat, lon)
                                 if (precipation > higherGribValue) {
@@ -326,7 +327,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            val waves = osloWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon)
+                            val waves = osloWaves.getWaveHeight(todayDateAndTime, "TGL", lat, lon)
                             if (waves > 0 && waves < 100) {
                                 WavesHeatMap(osloWaves, todayDateAndTime, lat, lon)
                                 if (waves > higherGribValue) {
@@ -342,7 +343,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            val waves = westNorWaves.getWaveHeight(todayDateAndTime,"TGL", lat, lon)
+                            val waves =
+                                westNorWaves.getWaveHeight(todayDateAndTime, "TGL", lat, lon)
                             if (waves > 0 && waves < 100) {
                                 WavesHeatMap(westNorWaves, todayDateAndTime, lat, lon)
                                 if (waves > higherGribValue) {
@@ -369,9 +371,9 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            val wind = osloWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon)
+                            val wind = osloWind.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
                             if (wind < higherGribValue) {
-                                WindArrow(context ,osloWind, todayDateAndTime, lat, lon)
+                                WindArrow(context, osloWind, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
                                     DangerZone(lat, lon)
                                 }
@@ -386,7 +388,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            val wind = westNorWind.getWindSpeed(todayDateAndTime,"TGL", lat, lon)
+                            val wind = westNorWind.getWindSpeed(todayDateAndTime, "TGL", lat, lon)
                             if (wind > 0 && wind < 30) {
                                 WindArrow(context, westNorWind, todayDateAndTime, lat, lon)
                                 if (wind > higherGribValue) {
@@ -412,9 +414,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 60.0) {
                         var lon = 9.8
                         while (lon <= 11.2) {
-                            val speed = osloCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon)
+                            val speed =
+                                osloCurrent.getCurrentSpeed(todayDateAndTime, "DBSL", lat, lon)
                             if (speed > 0 && speed < 100) {
-                                WaterArrow(context ,osloCurrent, todayDateAndTime, lat, lon)
+                                WaterArrow(context, osloCurrent, todayDateAndTime, lat, lon)
                                 if (speed > higherGribValue) {
                                     DangerZone(lat, lon)
                                 }
@@ -428,9 +431,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     while (lat <= 63.0) {
                         var lon = 4.45
                         while (lon <= 7.0) {
-                            val speed = westNorCurrent.getCurrentSpeed(todayDateAndTime,"DBSL", lat, lon)
+                            val speed =
+                                westNorCurrent.getCurrentSpeed(todayDateAndTime, "DBSL", lat, lon)
                             if (speed > -2 && speed < 15) {
-                                WaterArrow(context ,westNorCurrent, todayDateAndTime, lat, lon)
+                                WaterArrow(context, westNorCurrent, todayDateAndTime, lat, lon)
                                 if (speed > higherGribValue) {
                                     DangerZone(lat, lon)
                                 }
@@ -441,33 +445,33 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     }
                 }
 
-                    alertPolygons.forEach { alertPolygon ->
-                        val fillColor =
-                            parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
-                        Polygon(
-                            points = alertPolygon.coordinates,
-                            fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
-                            strokeColor = fillColor,
-                            strokeWidth = 3f,
-                            clickable = !markerMode,
-                            onClick = {
-                                val overlapping = alertPolygons.filter { other ->
-                                    other.feature != alertPolygon.feature &&
-                                            isOverlap(alertPolygon.coordinates, other.coordinates)
-                                }.map { it.feature }
+                alertPolygons.forEach { alertPolygon ->
+                    val fillColor =
+                        parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
+                    Polygon(
+                        points = alertPolygon.coordinates,
+                        fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
+                        strokeColor = fillColor,
+                        strokeWidth = 3f,
+                        clickable = !markerMode,
+                        onClick = {
+                            val overlapping = alertPolygons.filter { other ->
+                                other.feature != alertPolygon.feature &&
+                                        isOverlap(alertPolygon.coordinates, other.coordinates)
+                            }.map { it.feature }
 
-                                if (overlapping.isNotEmpty()) {
-                                    viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
-                                    selectedAlert = null
-                                    showOverlappingAlertsDialog = true
-                                } else {
-                                    viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
-                                    selectedAlert = alertPolygon.feature
-                                    showOverlappingAlertsDialog = false
-                                }
+                            if (overlapping.isNotEmpty()) {
+                                viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
+                                selectedAlert = null
+                                showOverlappingAlertsDialog = true
+                            } else {
+                                viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
+                                selectedAlert = alertPolygon.feature
+                                showOverlappingAlertsDialog = false
                             }
-                        )
-                    }
+                        }
+                    )
+                }
                 if (showOverlappingAlertsDialog && selectedAlerts.size > 1) {
                     OverlappingAlertList(
                         alerts = selectedAlerts,
@@ -617,13 +621,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         }
                     }
                     // Custom made zoom buttons
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight(),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    customMadeZoomButtons(cameraPositionState)
-                }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight(),
+                        contentAlignment = Alignment.BottomEnd
+                    ) {
+                        customMadeZoomButtons(cameraPositionState)
+                    }
                 }
             } else {
                 // The buttons for searching + markers + removing markers
@@ -754,58 +758,54 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
             }
 
-                DropdownMenu(
-                    expanded = boatMenuExpanded,
-                    onDismissRequest = { boatMenuExpanded = false },
-                    modifier = Modifier
-                        .width(300.dp)
-                        .background(Color.White, RoundedCornerShape(8.dp))
-                ) {
+            DropdownMenu(
+                expanded = boatMenuExpanded,
+                onDismissRequest = { boatMenuExpanded = false },
+                modifier = Modifier
+                    .width(300.dp)
+                    .background(Color.White, RoundedCornerShape(8.dp))
+            ) {
 
-                    FilterRow("Vis alle båter", imageResId = R.drawable.towingboaticon, showAll) {
-                        showAll = it
-                        if (it) {
-                            showFishing = false; showTowing = false
-                            showSailing = false; showEnforcement = false
-                            showCommercial = false; showMedical = false
-                            showDiving = false
-                        }
-                    }
-
-                    Divider()
-                    FilterRow("Fiskebåter", imageResId = R.drawable.fishboat, showFishing) {
-                        showFishing = it; if (it) showAll = false
-                    }
-
-                    FilterRow("Slepebåter", imageResId = R.drawable.purpleboat, showTowing) {
-                        showTowing = it; if (it) showAll = false
-                    }
-                    FilterRow("Seilbåter", imageResId = R.drawable.orangeboat, showSailing) {
-                        showSailing = it; if (it) showAll = false
-                    }
-                    FilterRow("Patrulje/militære", imageResId = R.drawable.greenboat, showEnforcement) {
-                        showEnforcement = it; if (it) showAll = false
-                    }
-                    FilterRow("Kommersielle", imageResId = R.drawable.whiteboat, showCommercial) {
-                        showCommercial = it; if (it) showAll = false
-                    }
-                    FilterRow("Medisinske", imageResId = R.drawable.redboat, showMedical) {
-                        showMedical = it; if (it) showAll = false
-                    }
-                    FilterRow("Dykkebåter", imageResId = R.drawable.blackboat, showDiving) {
-                        showDiving = it; if (it) showAll = false
+                FilterRow("Vis alle båter", imageResId = R.drawable.towingboaticon, showAll) {
+                    showAll = it
+                    if (it) {
+                        showFishing = false; showTowing = false
+                        showSailing = false; showEnforcement = false
+                        showCommercial = false; showMedical = false
+                        showDiving = false
                     }
                 }
 
-            }
+                Divider()
+                FilterRow("Fiskebåter", imageResId = R.drawable.fishboat, showFishing) {
+                    showFishing = it; if (it) showAll = false
+                }
 
+                FilterRow("Slepebåter", imageResId = R.drawable.purpleboat, showTowing) {
+                    showTowing = it; if (it) showAll = false
+                }
+                FilterRow("Seilbåter", imageResId = R.drawable.orangeboat, showSailing) {
+                    showSailing = it; if (it) showAll = false
+                }
+                FilterRow("Patrulje/militære", imageResId = R.drawable.greenboat, showEnforcement) {
+                    showEnforcement = it; if (it) showAll = false
+                }
+                FilterRow("Kommersielle", imageResId = R.drawable.whiteboat, showCommercial) {
+                    showCommercial = it; if (it) showAll = false
+                }
+                FilterRow("Medisinske", imageResId = R.drawable.redboat, showMedical) {
+                    showMedical = it; if (it) showAll = false
+                }
+                FilterRow("Dykkebåter", imageResId = R.drawable.blackboat, showDiving) {
+                    showDiving = it; if (it) showAll = false
+                }
+            }
 
 
 
             //selecting an existing marker; grants user option to inspect a marker,
             // renaming it, or deleting it
-            selectedMarker?.let {
-                thisMarker ->
+            selectedMarker?.let { thisMarker ->
                 if (!markerMode) {
                     var newName by remember { mutableStateOf(thisMarker.name) }
                     var offsetX by remember { mutableStateOf(0f) }
@@ -816,84 +816,85 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             .fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                    Card(
-                        modifier = Modifier
-                            .offset { (IntOffset(offsetX.roundToInt(), offsetY.roundToInt())) }
-                            .pointerInput(Unit) {
-                                detectDragGestures { change, dragAmount ->
-                                    change.consume()
-                                    offsetX += dragAmount.x
-                                    offsetY += dragAmount.y
-                                }
-                            }
-                            .padding(16.dp),
-                        elevation = CardDefaults.cardElevation(8.dp)
-                    ) {
-                        Column(
+                        Card(
                             modifier = Modifier
+                                .offset { (IntOffset(offsetX.roundToInt(), offsetY.roundToInt())) }
+                                .pointerInput(Unit) {
+                                    detectDragGestures { change, dragAmount ->
+                                        change.consume()
+                                        offsetX += dragAmount.x
+                                        offsetY += dragAmount.y
+                                    }
+                                }
                                 .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                            elevation = CardDefaults.cardElevation(8.dp)
                         ) {
-                            if (showTextField) {
-                                OutlinedTextField(
-                                    value = newName,
-                                    onValueChange = { newName = it },
-                                    label = { Text("Navn") },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions.Default.copy(
-                                        imeAction = ImeAction.Done
-                                    ),
-                                    keyboardActions = KeyboardActions(
-                                        onDone = {
-                                            thisMarker.name = newName
-                                            keyController?.hide()
-                                            showTextField = false
-                                        }
+                            Column(
+                                modifier = Modifier
+                                    .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                if (showTextField) {
+                                    OutlinedTextField(
+                                        value = newName,
+                                        onValueChange = { newName = it },
+                                        label = { Text("Navn") },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions.Default.copy(
+                                            imeAction = ImeAction.Done
+                                        ),
+                                        keyboardActions = KeyboardActions(
+                                            onDone = {
+                                                thisMarker.name = newName
+                                                keyController?.hide()
+                                                showTextField = false
+                                            }
+                                        )
                                     )
-                                )
-                            } else {
-                                Text(text = "${thisMarker.name}",
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.clickable {
-                                        showTextField = true
-                                    })
-                            }
-
-
-                            Divider()
-                            Text("Lat: ${roundLatLng(thisMarker.position.latitude)}")
-                            Text("Lng: ${roundLatLng(thisMarker.position.longitude)}")
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            Row {
-                                CopyValuesFromButton("${thisMarker.position.latitude}, ${thisMarker.position.longitude}")
-                                Button(onClick = {
-                                    viewModel.removeMarker(thisMarker)
-                                    selectedMarker = null
-                                }) {
-                                    Image(
-                                        painter = painterResource(R.drawable.bin2),
-                                        contentDescription = "remove the marker",
-                                        modifier = Modifier.size(20.dp)
-                                    )
+                                } else {
+                                    Text(text = "${thisMarker.name}",
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.clickable {
+                                            showTextField = true
+                                        })
                                 }
-                                Button(onClick = { selectedMarker = null }) {
-                                    Image(
-                                        painter = painterResource(R.drawable.close),
-                                        contentDescription = "close the card",
-                                        modifier = Modifier.size(20.dp)
-                                    )
+
+
+                                Divider()
+                                Text("Lat: ${roundLatLng(thisMarker.position.latitude)}")
+                                Text("Lng: ${roundLatLng(thisMarker.position.longitude)}")
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Row {
+                                    CopyValuesFromButton("${thisMarker.position.latitude}, ${thisMarker.position.longitude}")
+                                    Button(onClick = {
+                                        viewModel.removeMarker(thisMarker)
+                                        selectedMarker = null
+                                    }) {
+                                        Image(
+                                            painter = painterResource(R.drawable.bin2),
+                                            contentDescription = "remove the marker",
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Button(onClick = { selectedMarker = null }) {
+                                        Image(
+                                            painter = painterResource(R.drawable.close),
+                                            contentDescription = "close the card",
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
                                 }
+
+
                             }
-
-
                         }
                     }
                 }
-                }
             }
+        }
 
         }
     }
