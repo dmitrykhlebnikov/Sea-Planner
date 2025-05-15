@@ -3,8 +3,6 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,8 +36,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
-import com.google.android.gms.maps.model.LatLng
-import io.ktor.util.converters.DataConversion
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Locale
@@ -49,11 +45,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScreenViewModel) {
     var expanded by remember { mutableStateOf(false) }
@@ -61,8 +54,6 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     val options = listOf("skjul", "nedbør", "vind", "strøm", "bølgehøyde")
     val selectedOption = weatherviewModel.selectedOption
     var searchText by remember { mutableStateOf("") }
-    var searchResultLatLng by remember { mutableStateOf<LatLng?>(null) }
-    //var searchMode by remember {mutableStateOf(false)  }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val searchMode by homeScreenViewModel.searchMode.collectAsState()
@@ -94,7 +85,6 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
     } else {
 
     val higherGribValue = homeScreenViewModel.upperValue
-
         Column(
             modifier = Modifier
                 .fillMaxSize()

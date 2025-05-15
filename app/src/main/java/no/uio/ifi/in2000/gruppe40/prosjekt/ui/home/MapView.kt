@@ -13,7 +13,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,18 +65,15 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.findOverlappingAlerts
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.isOverlap
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.parseRiskMatrixColor
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.parseRiskMatrixColor
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Calendar
-import kotlin.math.cos
 import kotlin.math.roundToInt
-import kotlin.math.sin
-import kotlin.random.Random
 
 
 fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int): BitmapDescriptor {
@@ -482,7 +478,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 }
 
                 if (selectedAlert != null) {
-                    NotificationDetailDialog(
+                    WarningDetailDialog(
                         feature = selectedAlert!!,
                         onDismiss = { selectedAlert = null }  // Hvis brukeren lukker dialogen
                     )

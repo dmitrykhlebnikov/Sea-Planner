@@ -14,6 +14,7 @@ class BoatViewModel : ViewModel() {
 
     private val repository = BoatRepository()
 
+    // below are the types of boats
     private val _allBoats = MutableStateFlow<List<Boat>>(emptyList())
     val allBoats: StateFlow<List<Boat>> = _allBoats
 
@@ -38,8 +39,8 @@ class BoatViewModel : ViewModel() {
     private val _medicalBoats = MutableStateFlow<List<Boat>>(emptyList())
     val medicalBoats: StateFlow<List<Boat>> = _medicalBoats
 
+    // a loading state
     private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
 
     init {
         fetchBoats()
@@ -49,7 +50,9 @@ class BoatViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                repository.createRepository() // eventuelt flytt denne til init hvis det holder å gjøre det én gang
+                repository.createRepository()
+                // would eventually move this on init if it is sufficient to initialize this viewmodel once
+
 
                 _allBoats.value = repository.getBoatList()
                 _fishingBoats.value = repository.getFishingBoats()

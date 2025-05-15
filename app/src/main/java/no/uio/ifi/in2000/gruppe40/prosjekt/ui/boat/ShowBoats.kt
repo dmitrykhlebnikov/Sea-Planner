@@ -16,7 +16,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.boat.Boat
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.bitmapDescriptorFromVector
 
-
+// a composable function that returns boats on a map as markers, and adds a function where upon click
+// the user will get a window containing information about the boats such as velocity, coarse, last position, etc.
 @Composable
 fun ShowBoats(
     context: Context,

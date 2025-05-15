@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,8 +37,10 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.MetalertRetrofit
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
+
+
 @Composable
-fun NotificationScreen() {
+fun WarningScreen() {
 
     var notifications by remember { mutableStateOf<List<Feature>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -65,21 +67,16 @@ fun NotificationScreen() {
             modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.Top
         ) {
-            Text(text = "Pågående farevarsler", style = MaterialTheme.typography.headlineMedium)
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             if (isLoading) {
                 Text("Henter data...")
             } else if (errorMessage != null) {
                 Text("Error: $errorMessage")
             } else {
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(notifications) { feature ->
-                        NotificationCard(
+                        WarningCard(
                             feature = feature,
                             eventAwarenessName = feature.properties.eventAwarenessName,
                             area = feature.properties.area,
@@ -93,15 +90,16 @@ fun NotificationScreen() {
     }
 
     selectedNotification?.let { feature ->
-        NotificationDetailDialog(
+        WarningDetailDialog(
             feature = feature,
             onDismiss = { selectedNotification = null } // Nullstiller ved lukking
         )
     }
 }
 
+
 @Composable
-fun NotificationCard(
+fun WarningCard(
     feature: Feature,
     eventAwarenessName: String?,
     area: String?,
@@ -124,7 +122,8 @@ fun NotificationCard(
                     append(", ")
                     append(area)
                 },
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.Black
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -134,7 +133,8 @@ fun NotificationCard(
                     }
                     append(formatDateTime(time))
                 },
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.Black
             )
         }
     }
@@ -142,7 +142,7 @@ fun NotificationCard(
 
 
 @Composable
-fun NotificationDetailDialog(feature: Feature, onDismiss: () -> Unit) {
+fun WarningDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = feature.properties.eventAwarenessName) },

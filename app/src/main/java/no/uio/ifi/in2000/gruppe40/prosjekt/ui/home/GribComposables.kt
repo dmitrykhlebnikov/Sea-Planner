@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.gruppe40.prosjekt.ui.home
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -13,6 +14,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 import java.util.Calendar
 
+// these composable functions adds markers given by the gribfiles, and modify them visually
+@SuppressLint("DefaultLocale")
 @Composable
 fun WaterArrow(context: Context ,current: Current, todayDateAndTime: Calendar,latitude: Double, longitude: Double ) {
     val speed = current.getCurrentSpeed(todayDateAndTime,"DBSL:3", latitude, longitude)
@@ -24,11 +27,11 @@ fun WaterArrow(context: Context ,current: Current, todayDateAndTime: Calendar,la
         rotation = rotation.toFloat(),
         title = "Speed: " + String.format("%.2f", speed) + "m/s",
         flat = true
-        //anchor   = Offset(0.5f, 0.5f)
     )
 
 }
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun WindArrow(context: Context ,wind: Wind, todayDateAndTime: Calendar,latitude: Double, longitude: Double ) {
     val speed = wind.getWindSpeed(todayDateAndTime,"TGL", latitude, longitude)
@@ -40,7 +43,6 @@ fun WindArrow(context: Context ,wind: Wind, todayDateAndTime: Calendar,latitude:
         rotation = rotation.toFloat(),
         title = "Speed: " + String.format("%.2f", speed) + "m/s",
         flat = true
-        //anchor   = Offset(0.5f, 0.5f)
     )
 
 }

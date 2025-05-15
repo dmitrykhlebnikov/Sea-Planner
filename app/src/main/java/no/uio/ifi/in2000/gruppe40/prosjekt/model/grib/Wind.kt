@@ -8,15 +8,11 @@ import kotlin.math.sqrt
 class Wind(
     private val gribFile: GribFile
 ) {
-    // bruker java.util.Calendar og ikke default kotlin android.Calendar!!!
     // uses java.util.Calendar and not the default kotlin android.Calendar!!!
     // APCP: Total precipitation, UGRD: ucomponent of wind, VGRD: vcomponent of wind
-    // Dato: relativt til gribfil, typisk denne dagen + et par i fremtiden
     // Date: relevant to gribfile, typically this day + a pair in the future
     // Ltvid: APCP: Total precipitation, UGRD: ucomponent of wind, VGRD: vcomponent of wind
-    // Koordinater mellom lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
     // Coordinates between lat: 58.9 to 60.0; lon: 9.8 to 11.2  (dx 0.05)
-    // returnerer nedbør og fart av vind i 2 retninger
     // returns precipitation and velocity of wind in two directions
 
 

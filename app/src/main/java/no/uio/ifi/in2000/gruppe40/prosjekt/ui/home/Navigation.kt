@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -30,7 +29,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.R
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.HomeScreenViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.LoadingScreen
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.NotificationScreen2
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
@@ -62,7 +61,7 @@ fun AppNavigator() {
                 }
             }
 
-            composable("notifications") { NotificationScreen2() }
+            composable("notifications") { WarningScreen() }
             composable("weather") {
                 saveableStateHolder.SaveableStateProvider("weather") {
                     WeatherScreen(weatherviewModel)
