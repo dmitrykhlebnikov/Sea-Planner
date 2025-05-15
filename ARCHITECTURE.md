@@ -9,7 +9,7 @@ This structure delivers high cohesion within each layer and low coupling between
 >> Coupling: `WeatherScreen` for example only depends on data from `WeatherViewModel`.
 
 We have tried to deliver high cohesion and low coupling between layers throughout the whole structure and not just in the examples above.
-
+But we unfortunately have low cohesion and high coupling in the part that HomeScreen is using both HomeScreenViewModel and WeatherViewModel. Mapview is also using HomeScreenViewModel, WeatherViewModel and BoatViewModel. 
 
 For our architeture we have used "Unidirectional Data Flow". Which means that state flows in only one direction, every composable reads state but never mutates it directly. When the user performs an action like choosing a location from a dropdown meny, the composable then calls an intent function/method in its ViewModel.
 The ViewModel then updates this chosen variable (location) by using `StateFlow`. Each time the StateFlow emits a new value, the Compose runtime automatically recomposes the UI, ensuring the screen always mirrors the current data. 
