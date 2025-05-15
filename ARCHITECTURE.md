@@ -17,6 +17,12 @@ The ViewModel then updates this chosen variable (location) by using `StateFlow`.
 >Example:
 >> Whenever the user selects a location in `WeatherScreen`, the composable calls a function in `WeatherViewModel`that updates the `chosenItem` StateFlow. Because the UI collects this flow with collectAsState(), the dropdown menu instantly reflects the new selection.
 
+
+## Architecture drawing
+![MaritimeApp-ApplikasjonArkitekturV2 drawio](https://github.uio.no/IN2000-V25/team-40/assets/11232/d29ed29d-c026-4217-a17f-271e41ae9563)
+
+
+
 ## Further Development
 
 ### API level
