@@ -92,7 +92,7 @@ fun WarningScreen() {
     selectedNotification?.let { feature ->
         WarningDetailDialog(
             feature = feature,
-            onDismiss = { selectedNotification = null } // Nullstiller ved lukking
+            onDismiss = { selectedNotification = null } // Nullifies upon close
         )
     }
 }
@@ -210,17 +210,17 @@ fun formatDateTime(dateTimeString: String?): String {
         val formatter = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
         parsedDate.format(formatter)
     } catch (e: Exception) {
-        "Ukjent tid" // Hvis parsing feiler
+        "Ukjent tid" // in the case of a failing parsing
     }
 }
 
 fun parseRiskMatrixColor(colorString: String?): Color {
     return when (colorString?.lowercase()) {
         "red" -> Color.Red
-        "orange" -> Color(0xFFFFA500) // Oransje farge
+        "orange" -> Color(0xFFFFA500) // Orange color
         "yellow" -> Color.Yellow
         "green" -> Color.Green
         "blue" -> Color.Blue
-        else -> Color.LightGray // Standardfarge hvis verdien er ukjent
+        else -> Color.LightGray // Standard color if the value is unknown
     }
 }

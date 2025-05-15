@@ -52,7 +52,7 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
 
     // markers:
 
-    val markers by viewModel.the_markers.collectAsState()
+    val markers by viewModel.theMarkersOfThemap.collectAsState()
 
     val alternatives = buildList {
         if (!locationAccessDenied) add("Din posisjon")
@@ -86,7 +86,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
     }
 
     Column (modifier = Modifier
-        //.padding(16.dp)
     ) {
         if (!isLandscape) {
             Text(
@@ -169,7 +168,6 @@ fun WeatherScreen(viewModel: WeatherViewModel = viewModel()) {
                     onClick = {
 
                     viewModel.setSelectedDate(date)
-                        //viewModel.openDialog(clickedDate)
                         viewModel.openDialog()
 
                     },
@@ -341,7 +339,6 @@ fun HourlyForecastCard(
                     contentDescription = "icon indicating wind",
                     modifier = Modifier.size(40.dp)
                 )
-                //Spacer(Modifier.size(10.dp))
                 Text("${forecast.temperature}°C",
                     fontSize = 20.sp,
                     modifier = Modifier.padding(10.dp))

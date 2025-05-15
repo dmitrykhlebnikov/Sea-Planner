@@ -30,8 +30,8 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 class WeatherViewModel : ViewModel() {
-    val weatherRepository = WeatherRepository(WeatherRetrofit.api)
-    val metalertRepository = MetalertRepository(MetalertRetrofit.api)
+    private val weatherRepository = WeatherRepository(WeatherRetrofit.api)
+    private val metalertRepository = MetalertRepository(MetalertRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
@@ -41,16 +41,15 @@ class WeatherViewModel : ViewModel() {
     private val _daysList = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val daysList: StateFlow<List<WeatherForecast>> = _daysList.asStateFlow()
 
-    //
+    /*
     private val _selectedDayForecast = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val selectedDayForecast: StateFlow<List<WeatherForecast>> = _selectedDayForecast.asStateFlow()
-
+*/
     private val _selectedDate = MutableStateFlow<String?>(null)
     val selectedDate: StateFlow<String?> = _selectedDate
 
     //positions that will be shown weather; Dropdownmenu
     private val _locationName = mutableStateOf("Din posisjon")
-    val locationName: State<String> = _locationName
 
     //Error-message
     private val _errorMessage = mutableStateOf<String?>(null)
@@ -73,11 +72,6 @@ class WeatherViewModel : ViewModel() {
     private val _showDialog = MutableStateFlow(false)
     val showDialog: StateFlow<Boolean> = _showDialog
 
-    /*
-    fun openDialog(date: String) {
-        selectDay(date)
-        _showDialog.value = true
-    }*/
 
     fun openDialog() {
         _showDialog.value = true
@@ -101,7 +95,7 @@ class WeatherViewModel : ViewModel() {
 
     //Markers:
     //Fetches markers from MarkerRepository
-    val the_markers: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
+    val theMarkersOfThemap: StateFlow<List<InteractableMarkers>> = MarkerRepository.markers
 
 
     fun addMarker(mark: InteractableMarkers) {
@@ -134,17 +128,6 @@ class WeatherViewModel : ViewModel() {
             }
     }
 
-    /*
-    fun selectDay(date: String) {
-        val allForDay = _weatherList.value.filter {
-            it.date.startsWith(date)
-        }
-
-        val sorted = allForDay.sortedBy { it.date }
-        val first24 = sorted.take(24)
-    }
-     */
-
 
     //Fetches weather from the user's position
     private fun fetchWeatherFromUser(latitude: Double, longitude: Double) {
@@ -161,50 +144,12 @@ class WeatherViewModel : ViewModel() {
                 _daysList.value = createSummary(filteredForecast)
             } else {
                 _errorMessage.value =
-                    "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                    "Feil ved å hente vær: ${result.exceptionOrNull()?.message}"
                 Log.e(
                     "WeatherVM",
-                    "Exception at fetching data: ${result.exceptionOrNull()?.message}"
+                    "Feil ved å hente data: ${result.exceptionOrNull()?.message}"
                 )
             }
-            /*
-            try {
-                val response = WeatherInstanceRF.api.getForecast(
-                    lat = latitude,
-                    lon =longitude
-                )
-
-                val now = ZonedDateTime.now(ZoneOffset.UTC)
-                val withinThreeDays = now.plusDays(3)
-                // the API shows weather data that may be outdated
-                // therefore skip 2 hours, so that it becomes forecast
-                val filtered = response.properties.timeseries.filter {
-                    val forecastData = ZonedDateTime.parse(it.time)
-                    forecastData.isAfter(now.plusHours(2)) && forecastData.isBefore(withinThreeDays)
-                    //forecastData in now..withinThreeDays
-                }
-
-                val fullForecast = filtered.map {
-                    //_weatherList.value = threeDayForecast.map {
-                        val temperature = it.data.instant.details.air_temperature
-                        val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
-                        val windSpeed = it.data.instant.details.wind_speed
-                        val windDirection = it.data.instant.details.wind_from_direction
-
-                    WeatherForecast(
-                        date = it.time,
-                        temperature = temperature,
-                        symbolCode = symbolCode,
-                        windSpeed = windSpeed,
-                        windDirection = windDirection
-                    )
-                }
-                _weatherList.value = fullForecast
-                _daysList.value = createSummary(fullForecast)
-            }
-            catch (e: Exception) {
-                Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
-            }*/
         }
     }
 
@@ -223,50 +168,12 @@ class WeatherViewModel : ViewModel() {
                 _daysList.value = createSummary(filteredForecast)
             } else {
                 _errorMessage.value =
-                    "Error at fetching weather: ${result.exceptionOrNull()?.message}"
+                    "Feil ved å hente vær: ${result.exceptionOrNull()?.message}"
                 Log.e(
                     "WeatherVM",
-                    "Exception at fetching data: ${result.exceptionOrNull()?.message}"
+                    "Feil ved å hente data: ${result.exceptionOrNull()?.message}"
                 )
             }
-            /*
-            try {
-                val response = WeatherInstanceRF.api.getForecast(
-                    lat = latitude,
-                    lon =longitude
-                )
-                    val now = ZonedDateTime.now(ZoneOffset.UTC)
-                    val withinThreeDays = now.plusDays(3)
-
-                val filtered = response.properties.timeseries.filter {
-                    val forecastData = ZonedDateTime.parse(it.time)
-                    forecastData.isAfter(now.plusHours(2)) && forecastData.isBefore(withinThreeDays)
-
-                }
-                /*val threeDayForecast = response.properties.timeseries.filter {
-                        val forecastData = LocalDate.parse(it.time.substring(0, 10))
-                        forecastData in now..withinThreeDays
-                    }*/
-                    val fullForecast = filtered.map {
-                        val temperature = it.data.instant.details.air_temperature
-                        val symbolCode = it.data.next_1_hours?.summary?.symbol_code ?: "clearsky_day"
-                        val windSpeed = it.data.instant.details.wind_speed
-                        val windDirection = it.data.instant.details.wind_from_direction
-                        WeatherForecast(
-                            date = it.time,
-                            temperature = temperature,
-                            symbolCode = symbolCode,
-                            windSpeed = windSpeed,
-                            windDirection = windDirection
-                        )
-                    }
-                _weatherList.value = fullForecast
-                _daysList.value = createSummary(fullForecast)
-            }
-            catch (e: Exception) {
-                Log.e("WeatherVM", "Exception at fetching data: ${e.localizedMessage}")
-
-            }*/
         }
     }
 
@@ -331,18 +238,17 @@ class WeatherViewModel : ViewModel() {
     fun fetchMetalerts() {
         viewModelScope.launch {
             try {
-                //val result = MetalertRetrofit.api.getMetalerts()
                 val result = metalertRepository.fetchWarning("marine")
                 _errorMessage.value = null
                 if (result.isSuccess) {
                     val response = result.getOrThrow()
-                    // Håndterer parsing av polygonene fra features
+                    // Handles parsing of polygons from features
                     alertPolygons = response.features.mapNotNull { feature ->
                         val coords = mutableListOf<LatLng>()
 
                         when (feature.geometry.type) {
                             "Polygon" -> {
-                                // Håndterer Polygon som en liste med koordinater [ [ [lon, lat], ... ] ]
+                                // handles polygon as a list with coordinates [ [ [lon, lat], ... ] ]
                                 val coordinates =
                                     feature.geometry.coordinates as? List<List<List<Double>>>
                                 coordinates?.firstOrNull()?.forEach { coord ->
@@ -355,7 +261,7 @@ class WeatherViewModel : ViewModel() {
                             }
 
                             "MultiPolygon" -> {
-                                // Håndterer MultiPolygon som en liste med flere polygoner [ [ [ [lon, lat], ... ] ] ]
+                                // Handles MultiPolygon as a list  with multiple polygons [ [ [ [lon, lat], ... ] ] ]
                                 val coordinates =
                                     feature.geometry.coordinates as? List<List<List<List<Double>>>>
                                 coordinates?.firstOrNull()?.firstOrNull()?.forEach { coord ->
@@ -367,20 +273,16 @@ class WeatherViewModel : ViewModel() {
                                 }
                             }
 
-                            else -> return@mapNotNull null // Ukjent type
+                            else -> return@mapNotNull null // Unknown type
                         }
 
-                        // Lag en AlertPolygon hvis vi har koordinater
+                        // creates an AlertPolygon if we have coordinates
                         if (coords.isNotEmpty()) {
                             AlertPolygon(feature, coords)
                         } else null
-                    } /*catch (e: Exception) {
-                            Log.e("WeatherVM", "Feil ved parsing av polygon: ${e.message}")
-                            null
-                        }*/
+                    }
                 } else {
-                    //_errorMessage.value = "Error at fetching warnings: ${result.exceptionOrNull()?.message}"
-
+                    _errorMessage.value = "Feil ved henting av farevarsler: ${result.exceptionOrNull()?.message}"
                 }
             } catch (e: Exception) {
                 Log.e("WeatherVM", "Feil ved henting av farevarsler: ${e.message}")

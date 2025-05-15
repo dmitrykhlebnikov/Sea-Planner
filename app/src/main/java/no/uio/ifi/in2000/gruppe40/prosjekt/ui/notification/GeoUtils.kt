@@ -3,9 +3,10 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
 import com.google.android.gms.maps.model.LatLng
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
+import no.uio.ifi.in2000.gruppe40.prosjekt.model.warning.BoundingBox
 
-data class BoundingBox(val left: Double, val right: Double, val top: Double, val bottom: Double)
 
+// helps with displaying warnings on map
 fun List<LatLng>.boundingBox(): BoundingBox {
     val lats = this.map { it.latitude }
     val lngs = this.map { it.longitude }
@@ -17,6 +18,7 @@ fun List<LatLng>.boundingBox(): BoundingBox {
     )
 }
 
+//in case of two or more warning polygons overlap
 fun isOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
     val boxA = coordsA.boundingBox()
     val boxB = coordsB.boundingBox()

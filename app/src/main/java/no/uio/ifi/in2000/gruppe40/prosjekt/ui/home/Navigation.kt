@@ -30,7 +30,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 
 
 @Composable
-fun AppNavigator() {
+fun Navigation() {
     val navController = rememberNavController()
     val weatherviewModel: WeatherViewModel = viewModel()
     val saveableStateHolder = rememberSaveableStateHolder()

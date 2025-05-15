@@ -77,6 +77,7 @@ import java.util.Calendar
 import kotlin.math.roundToInt
 
 
+//modifies icons on map such as boats and wind/current vectors
 fun bitmapDescriptorFromVector(context: Context, @DrawableRes vectorResId: Int): BitmapDescriptor {
     val vectorDrawable = ContextCompat.getDrawable(context, vectorResId)!!
     val width = 50
@@ -128,7 +129,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
     // Toggle-Button for the markers
     var markerMode by remember { mutableStateOf(false) }
-    val markers by viewModel.the_markers.collectAsState()
+    val markers by viewModel.theMarkersOfThemap.collectAsState()
     var selectedMarker by remember { mutableStateOf<InteractableMarkers?>(null) }
 
     val keyController = LocalSoftwareKeyboardController.current
@@ -142,9 +143,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
             maxZoomPreference = 15f,
             mapStyleOptions = mapStyle
         )) }
+
+    // starts the app on Bergen, despite user location
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(LatLng(60.405892, 5.273913), 12f)
     }
+
+
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
@@ -153,6 +158,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
         }
     }
 
+    // as soon as the app is running, the app checks to see if user location permission is on
+    // if not it will ask the user to activate the permission to use user location
     LaunchedEffect(Unit, alertPolygons) {
         viewModel.fetchMetalerts()
 
@@ -186,6 +193,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
         }
     }
 
+    // options for the boat dropdownmenu
     var showAll          by rememberSaveable { mutableStateOf(false) }
     var showFishing      by rememberSaveable { mutableStateOf(false) }
     var showTowing       by rememberSaveable { mutableStateOf(false) }
@@ -195,7 +203,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     var showMedical      by rememberSaveable { mutableStateOf(false) }
     var showDiving       by rememberSaveable { mutableStateOf(false) }
 
-
+    // adds a multiple choice dropdownmenu
     val boatsToShow = when {
         showAll -> allBoats
         else -> buildList {
@@ -208,7 +216,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
             if(showDiving) addAll(divingBoats)
         }
     }
-
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -266,6 +273,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
 
                 // Draw heatmaps for rain and wave height
+                // these four following if-statements shows the wind, precipitation, currents, wave-height on the map
                 if (viewModel.selectedOption == "nedbør" && osloWind != null && westNorWind != null) {
                     homeScreenViewModel.maxSliderValue.floatValue = 2f
 
@@ -439,7 +447,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
                     Polygon(
                         points = alertPolygon.coordinates,
-                        fillColor = fillColor.copy(alpha = 0.4f),  // Halvtransparent farge
+                        fillColor = fillColor.copy(alpha = 0.4f),  // almost transparent color
                         strokeColor = fillColor,
                         strokeWidth = 3f,
                         clickable = !markerMode,
@@ -466,7 +474,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         alerts = selectedAlerts,
                         onDismiss = {
                             viewModel.updateSelectedAlerts(emptyList())
-                            showOverlappingAlertsDialog = false  // Lukk dialogen
+                            showOverlappingAlertsDialog = false  // closes the dialog
                         },
                         onSelect = { alert ->
                             selectedAlert = alert
@@ -477,12 +485,13 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 if (selectedAlert != null) {
                     WarningDetailDialog(
                         feature = selectedAlert!!,
-                        onDismiss = { selectedAlert = null }  // Hvis brukeren lukker dialogen
+                        onDismiss = { selectedAlert = null }  // if the user closes the dialog
                     )
                 }
 
                 ShowBoats(context = context, boats = boatsToShow, onToggle = markerMode)
             }
+
             //buttons below:
 
             if (!isLandscape) {
@@ -530,8 +539,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             }
                         )
                         Spacer(modifier = Modifier.height(5.dp))
-                        //Spacer(modifier = Modifier.height(5.dp))
-                        //Button to remove all Markers
                         if (markers.isEmpty()) {
                             Button(
                                 onClick = {
@@ -622,7 +629,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    //.padding(top = 130.dp),
                     contentAlignment = Alignment.TopStart
                 ) {
 
@@ -664,8 +670,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             }
                         )
                         Spacer(modifier = Modifier.height(5.dp))
-                        //Spacer(modifier = Modifier.height(5.dp))
-                        //Button to remove all Markers
                         if (markers.isEmpty()) {
                             Button(
                                 onClick = {
@@ -700,7 +704,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    //.padding(top = 130.dp),
                     contentAlignment = Alignment.TopEnd
                 ) {
 
@@ -710,10 +713,10 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
                         Box(
                             modifier = Modifier
-                                //.fillMaxWidth()
                                 .height(100.dp)
                         )
                         ShowHelp(modifier = Modifier.size(40.dp))
+
                         //Button that recenters the map to the user
                         FindUser(modifier = Modifier.size(30.dp),
                             onClick = {
@@ -874,8 +877,6 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                                         )
                                     }
                                 }
-
-
                             }
                         }
                     }

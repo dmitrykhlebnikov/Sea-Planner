@@ -8,6 +8,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
+// checks to see if internet is turned off
+
 fun isNetworkAvailable(context: Context): Boolean {
     val connectManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val network = connectManager.activeNetwork ?: return false
@@ -15,6 +17,7 @@ fun isNetworkAvailable(context: Context): Boolean {
     return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
 }
 
+// in the event the app does not have internet connection, an alert is displayed
 @Composable
 fun NoInternetDialog(onClose: ()-> Unit, onDismiss: () -> Unit) {
     AlertDialog(
