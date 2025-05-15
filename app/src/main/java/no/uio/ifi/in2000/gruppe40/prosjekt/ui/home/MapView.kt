@@ -1027,27 +1027,27 @@ fun ShowHelp(
                     ) {
                         Row {
                             AccessableImage(R.drawable.searchicon, "Searchbar")
-                            Text("Activates the searchbar")
+                            Text("Aktiverer søkefeltet")
                         }
                         HorizontalDivider()
                         Row {
                             AccessableImage(R.drawable.mapmarkerred, "Markermode")
-                            Text("toggle marker mode")
+                            Text("Aktiverer markør modus")
                         }
                         HorizontalDivider()
                         Row {
                             AccessableImage(R.drawable.bin, "bin")
-                            Text("deletes the markers")
+                            Text("Fjerner alle markører")
                         }
                         HorizontalDivider()
                         Row {
                             AccessableImage(R.drawable.location, "location")
-                            Text("recenters the map to the user")
+                            Text("Flytter kartet mot bruker")
                         }
                         HorizontalDivider()
                         Row {
                             AccessableImage(R.drawable.sailing_boat, "boat")
-                            Text("shows list of different boates")
+                            Text("Viser liste av ulike båter")
                         }
                         HorizontalDivider()
                     }

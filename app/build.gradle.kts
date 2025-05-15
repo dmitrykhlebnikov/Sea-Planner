@@ -60,8 +60,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation("androidx.datastore:datastore-preferences:1.0.0")
-    implementation("androidx.fragment:fragment-ktx:1.6.2")
+    implementation("androidx.datastore:datastore-preferences:1.1.6")
+    implementation("androidx.fragment:fragment-ktx:1.8.6")
 
     // Compose
     implementation(platform(libs.androidx.compose.bom))
@@ -71,8 +71,8 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.runtime.android)
     implementation(libs.androidx.navigation.compose)
-    implementation("androidx.activity:activity-compose:1.8.0")
-    implementation("androidx.compose.ui:ui:1.5.4")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.compose.ui:ui:1.8.1")
 
     // Debug Compose
     debugImplementation(libs.androidx.ui.tooling)
@@ -85,8 +85,8 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
 
     // Google Maps and related
-    implementation("com.google.maps.android:maps-compose:2.14.0")
-    implementation("com.google.android.gms:play-services-maps:19.1.0") // bruker siste versjon
+    implementation("com.google.maps.android:maps-compose:4.3.0")
+    implementation("com.google.android.gms:play-services-maps:19.2.0")
     implementation(libs.play.services.location)
     implementation(libs.androidx.appcompat)
 
@@ -110,7 +110,7 @@ dependencies {
     implementation(libs.logging.interceptor)
 
     // Logger
-    implementation("org.slf4j:slf4j-api:1.7.30")
+    implementation("org.slf4j:slf4j-api:2.0.16")
     implementation("org.slf4j:slf4j-simple:1.7.30")
 
     // Local JAR-fil
@@ -119,12 +119,12 @@ dependencies {
     // Unit testing
     testImplementation(libs.junit)
     testImplementation(kotlin("test"))
-    testImplementation("androidx.arch.core:core-testing:2.1.0")
+    testImplementation("androidx.arch.core:core-testing:2.2.0")
     testImplementation("org.mockito:mockito-core:3.9.0")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.7.0")
-    testImplementation("org.junit.jupiter:junit-jupiter-engine:5.7.0")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.7.0")
-    testImplementation("io.mockk:mockk:1.13.5")
+    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.1")
+    testImplementation("org.junit.jupiter:junit-jupiter-engine:5.10.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.10.1")
+    testImplementation("io.mockk:mockk:1.13.10")
 
     androidTestImplementation("io.mockk:mockk-android:1.13.5")
 }
