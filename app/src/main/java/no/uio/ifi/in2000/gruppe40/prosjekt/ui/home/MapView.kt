@@ -66,6 +66,7 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailLog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailDialog
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.findOverlappingAlerts

@@ -16,6 +16,9 @@ import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.MapView
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningCard
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailLog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.NotificationScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import org.junit.Rule
 import org.junit.Test
