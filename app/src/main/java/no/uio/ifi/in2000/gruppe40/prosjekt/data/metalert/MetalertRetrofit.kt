@@ -6,7 +6,7 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.TimeUnit
 
-//creates a retrofit object which uses the MetalertAPI interface
+//Creates a retrofit object which uses the MetalertAPI interface
 object MetalertRetrofit {
     private const val BASE_URL = "https://api.met.no/weatherapi/metalerts/2.0/"
 

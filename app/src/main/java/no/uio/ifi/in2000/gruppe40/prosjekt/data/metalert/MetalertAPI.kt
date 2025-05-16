@@ -3,10 +3,12 @@ package no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert
 import retrofit2.http.GET
 import retrofit2.http.Query
 
-//creates an interface which consists of a GET request, a function to return "geographicDomain"
+//Retrofit interface for accessing Metalert API
 interface MetalertAPI {
+    //Makes a GET request to the "current.json" endpoint consisting of the current warnings
     @GET("current.json")
     suspend fun getMetalerts(
+        //Parameter/filter specifying that the domain of interest is "marine"
         @Query("geographicDomain") domain: String = "marine"
-    ): MetalertResponse
+    ): MetalertResponse //The response is mapped to the MetalertResponse data class
 }

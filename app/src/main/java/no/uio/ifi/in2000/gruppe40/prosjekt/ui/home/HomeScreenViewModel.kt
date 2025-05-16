@@ -29,6 +29,10 @@ class HomeScreenViewModel : ViewModel() {
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading
 
+    fun setSearchMode(enabled: Boolean) {
+        _searchMode.value = enabled
+    }
+
     init {
         viewModelScope.launch {
             _isLoading.value = true
