@@ -30,8 +30,8 @@ import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
 open class WeatherViewModel : ViewModel() {
-    private val weatherRepository = WeatherRepository(WeatherRetrofit.api)
     private val metalertRepository = MetalertRepository(MetalertRetrofit.api)
+    private val weatherRepository = WeatherRepository(WeatherRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
