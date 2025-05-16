@@ -802,6 +802,11 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
 
             //selecting an existing marker; grants user option to inspect a marker,
             // renaming it, or deleting it
+
+            /*
+
+            This block of code works on an emulator, but not on a physical device
+            Could be improved in the future
             selectedMarker?.let { thisMarker ->
                 if (!markerMode) {
                     var newName by remember { mutableStateOf(thisMarker.name) }
@@ -887,8 +892,8 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                             }
                         }
                     }
-                }
-            }
+                }*/
+            //}
         }
 
         }
