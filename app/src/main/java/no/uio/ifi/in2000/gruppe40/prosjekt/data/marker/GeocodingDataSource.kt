@@ -19,7 +19,7 @@ object GeocodingDataSource {
         return withContext(Dispatchers.IO) {
             try {
                 val geocoder = Geocoder(context, Locale.getDefault())
-                val adresser = geocoder.getFromLocationName(place, 1, )
+                val adresser = geocoder.getFromLocationName(place, 1)
                 if (!adresser.isNullOrEmpty()) {
                     val address = adresser[0]
                     val latLng = LatLng(address.latitude, address.longitude)

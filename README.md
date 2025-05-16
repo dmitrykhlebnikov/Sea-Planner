@@ -20,7 +20,8 @@ SEA PLANNER is an android app for planning trips on the sea. It uses data from M
 + Open the project in Andorid Studio [See guide here](https://developer.android.com/studio/projects/create-project#ImportAProject)
 + Navigate to Google Maps API and follow the instructions there.
 + Create an emulator or connect to an Andorid device and run the app. [See guid here](https://developer.android.com/studio/run/emulator#get-started). 
-> If an error was to randomly happen, run gradle sync. Afterwards click on `build > clean project`  
+> If an error was to randomly happen, run gradle sync. Afterwards click on `build > clean project`
+> If you move locations, and use a different internet, restart Android Studio
 
 
 
