@@ -1,3 +1,4 @@
+
 # SEA PLANNER
 
 SEA PLANNER is an android app for planning trips on the sea. It uses data from MET and Barentswatch to display various information about the situation on the Norwegian coastline
@@ -73,6 +74,9 @@ within Android Studio.
 In the event that the map still does not show up, make sure to:
 —make sure your google 
 —write your API key correctly
+
+## 📙 Libraries   
+
 
 ## Contributing
 
