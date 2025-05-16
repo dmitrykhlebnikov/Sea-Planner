@@ -29,8 +29,9 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
-open class WeatherViewModel(private val metalertRepository: MetalertRepository) : ViewModel() {
+open class WeatherViewModel : ViewModel() {
     private val weatherRepository = WeatherRepository(WeatherRetrofit.api)
+    private val metalertRepository = MetalertRepository(MetalertRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
