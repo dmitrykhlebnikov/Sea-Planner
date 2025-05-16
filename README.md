@@ -1,6 +1,28 @@
-# Sea Planner
+# SEA PLANNER
 
-Sea planner is an android app for planning trips on the sea. It uses data from MET and Barentswatch to display various information about the situation on the Norwegian coastline
+SEA PLANNER is an android app for planning trips on the sea. It uses data from MET and Barentswatch to display various information about the situation on the Norwegian coastline
+
+
+# ⛴ Team 40 
+
+- Dzhaner Stoyanov 
+- Dmitry Khlebnikov
+- Daniel Gul
+- Elise Sjønnesen Nyhus
+- Ljavdrim Sadiki 
+- Sakariye Mahamed Kahiye 
+
+
+
+## 📦 How to run the app
++ Download and install Android Studio, [See guide here](https://developer.android.com/studio/install)
++ Download this projectfold from GitHub or download it from the deliveryfolder in Devilry
++ Open the project in Andorid Studio [See guide here](https://developer.android.com/studio/projects/create-project#ImportAProject)
++ Navigate to Google Maps API and follow the instructions there.
++ Create an emulator or connect to an Andorid device and run the app. [See guid here](https://developer.android.com/studio/run/emulator#get-started). 
+> If an error was to randomly happen, run gradle sync. Afterwards click on `build > clean project`  
+
+
 
 ## Google Maps API
 
@@ -50,16 +72,6 @@ within Android Studio.
 In the event that the map still does not show up, make sure to:
 —make sure your google 
 —write your API key correctly
-
- 
-
-## Installation
-
-Compile and install from .apk file
-
-## Usage
-
-Run as an app on your android device
 
 ## Contributing
 
