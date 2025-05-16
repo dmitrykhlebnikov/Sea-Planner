@@ -100,7 +100,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
     var showOverlappingAlertsDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val boatViewModel: BoatViewModel = viewModel()
-    val gribRepository by homeScreenViewModel.gribRepositoryState.collectAsState()
+    val gribRepository by homeScreenViewModel.getGribRepository().collectAsState()
     val osloGribObjectList = gribRepository.osloList
     val westNorGribObjectList = gribRepository.westNorList
     val searchMode by homeScreenViewModel.searchMode.collectAsState()

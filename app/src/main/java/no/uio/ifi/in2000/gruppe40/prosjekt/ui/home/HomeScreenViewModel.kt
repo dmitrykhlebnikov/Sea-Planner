@@ -41,4 +41,8 @@ class HomeScreenViewModel : ViewModel() {
             }
         }
     }
+
+    fun getGribRepository(): StateFlow<GribRepository> {
+        return gribRepositoryState
+    }
 }

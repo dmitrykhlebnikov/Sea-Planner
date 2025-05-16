@@ -27,6 +27,5 @@ class GribRepository {
         } catch (e: Exception) {
             Log.e("Grib", "GribRepository could not be created")
         }
-
     }
 }
