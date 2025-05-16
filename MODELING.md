@@ -14,10 +14,10 @@ The most important functions in the app are to display weatherconditions (precip
 -    Post-condition: User can see waveheight on the map
 
 Main flow:
-1. User clicks on "Velg værforhold" from the dropdown menu
-2. User clicks on "Se bølgehøyde" to see waveheight
+1. User clicks on "Værforhold" from the dropdown menu
+2. User clicks on "Bølgehøyde" to see waveheight
 3. User chooses a threshold
-4. The users threshold gets validated
+4. The threshold gets shown
 5. The data is within the threshold
 6. The waveheight is shown on the map as a heatmap
 
@@ -34,7 +34,7 @@ flowchart TD;
     Choose1([Choose weather condition])
     Choose2([Choose waveheight])
     Threshold{Choose a threshold}
-    Validate([Threshold gets validert])
+    Show([Threshold gets shown])
     Within{Data within threshold?}
     Display([Waveheight is shown on the map])
     Mark([Map gets marked])
@@ -44,8 +44,8 @@ flowchart TD;
     Press --> Choose1
     Choose1 --> Choose2
     Choose2 --> Threshold
-    Threshold --Chosen threshold--> Validate
-    Validate --> Within
+    Threshold --Chosen threshold--> Show
+    Show --> Within
     Within --Data within threshold--> Display
     Display --> End
 
@@ -109,4 +109,4 @@ sequenceDiagram
 
 ## Class diagram
 
-![KlasseDiagramIN2000 drawio](https://github.uio.no/IN2000-V25/team-40/assets/11232/5a90182e-99c0-4893-9681-84892d2d261b)
+![KlasseDiagramIN2000 drawio (1)](https://github.uio.no/IN2000-V25/team-40/assets/9731/24a6f297-7532-4154-b29b-6f67340fe756)
