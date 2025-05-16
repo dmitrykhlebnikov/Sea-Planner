@@ -24,7 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import no.uio.ifi.in2000.gruppe40.prosjekt.R
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningScreen
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.WarningScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherScreen
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 

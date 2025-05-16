@@ -29,9 +29,8 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.weather.WeatherForecast
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 
-class WeatherViewModel : ViewModel() {
+open class WeatherViewModel(private val metalertRepository: MetalertRepository) : ViewModel() {
     private val weatherRepository = WeatherRepository(WeatherRetrofit.api)
-    private val metalertRepository = MetalertRepository(MetalertRetrofit.api)
 
     //Fetches weather
     private val _weatherList = MutableStateFlow<List<WeatherForecast>>(emptyList())
@@ -41,10 +40,6 @@ class WeatherViewModel : ViewModel() {
     private val _daysList = MutableStateFlow<List<WeatherForecast>>(emptyList())
     val daysList: StateFlow<List<WeatherForecast>> = _daysList.asStateFlow()
 
-    /*
-    private val _selectedDayForecast = MutableStateFlow<List<WeatherForecast>>(emptyList())
-    val selectedDayForecast: StateFlow<List<WeatherForecast>> = _selectedDayForecast.asStateFlow()
-*/
     private val _selectedDate = MutableStateFlow<String?>(null)
     val selectedDate: StateFlow<String?> = _selectedDate
 
@@ -219,29 +214,27 @@ class WeatherViewModel : ViewModel() {
             }
     }
 
-
-    //Dzaner?
     var selectedOption by mutableStateOf("Værforhold")
         private set
-
 
     fun updateSelectedOption(option: String) {
         selectedOption = option
     }
 
     var alertPolygons by mutableStateOf<List<AlertPolygon>>(emptyList())
-        private set
 
     var selectedAlerts by mutableStateOf<List<Feature>>(emptyList())
         private set
 
-    fun fetchMetalerts() {
+    //fetches alerts data from repository and handles polygons
+    open fun fetchMetalerts() {
         viewModelScope.launch {
             try {
                 val result = metalertRepository.fetchWarning("marine")
                 _errorMessage.value = null
                 if (result.isSuccess) {
                     val response = result.getOrThrow()
+
                     // Handles parsing of polygons from features
                     alertPolygons = response.features.mapNotNull { feature ->
                         val coords = mutableListOf<LatLng>()
@@ -291,6 +284,7 @@ class WeatherViewModel : ViewModel() {
 
     }
 
+    //updates selectedAlerts after user interaction
     fun updateSelectedAlerts(alerts: List<Feature>) {
         selectedAlerts = alerts
     }

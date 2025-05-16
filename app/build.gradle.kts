@@ -125,6 +125,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter-engine:5.10.1")
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.1")
     testImplementation("io.mockk:mockk:1.13.10")
+    testImplementation(libs.kotlinx.coroutines.test)
 
     androidTestImplementation("io.mockk:mockk-android:1.13.5")
 }

@@ -6,7 +6,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.home.Navigation
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.AppNavigator
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.Gruppe_40_prosjektTheme
 
 class MainActivity : ComponentActivity() {

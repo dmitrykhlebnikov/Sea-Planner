@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -18,9 +18,9 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.Feature
 
 @Composable
 fun OverlappingAlertList(
-    alerts: List<Feature>,
-    onDismiss: () -> Unit,
-    onSelect: (Feature) -> Unit
+    alerts: List<Feature>,          //List of overlapping alerts to display
+    onDismiss: () -> Unit,          //Used when closing the list
+    onSelect: (Feature) -> Unit     //used when selecting alert in list
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -32,7 +32,7 @@ fun OverlappingAlertList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(8.dp)
-                            .clickable { onSelect(alert) },
+                            .clickable { onSelect(alert) },     //Select the alert on click
                         shape = MaterialTheme.shapes.medium
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
@@ -45,6 +45,7 @@ fun OverlappingAlertList(
                 }
             }
         },
+        //button to close the list
         confirmButton = {
             TextButton(onClick = { onDismiss() }) {
                 Text("Lukk")

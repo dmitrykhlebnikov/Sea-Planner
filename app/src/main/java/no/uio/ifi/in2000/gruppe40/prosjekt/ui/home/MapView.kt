@@ -66,11 +66,11 @@ import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Waves
 import no.uio.ifi.in2000.gruppe40.prosjekt.model.grib.Wind
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.BoatViewModel
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.boat.ShowBoats
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.OverlappingAlertList
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.WarningDetailDialog
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.findOverlappingAlerts
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.isOverlap
-import no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification.parseRiskMatrixColor
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.OverlappingAlertList
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.WarningDetailDialog
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.findOverlappingAlerts
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.isOverlap
+import no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning.parseRiskMatrixColor
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.theme.loadMapStyle
 import no.uio.ifi.in2000.gruppe40.prosjekt.ui.weather.WeatherViewModel
 import java.util.Calendar
@@ -442,26 +442,31 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     }
                 }
 
+                //Iterate over each alert polygon and draw on the map
                 alertPolygons.forEach { alertPolygon ->
                     val fillColor =
                         parseRiskMatrixColor(alertPolygon.feature.properties.riskMatrixColor)
+                    //Draws interactive polygon with correct riskColor
                     Polygon(
                         points = alertPolygon.coordinates,
-                        fillColor = fillColor.copy(alpha = 0.4f),  // almost transparent color
-                        strokeColor = fillColor,
+                        fillColor = fillColor.copy(alpha = 0.4f),   // almost transparent color
+                        strokeColor = fillColor,                    // Border color
                         strokeWidth = 3f,
                         clickable = !markerMode,
                         onClick = {
+                            //find potential overlapping polygons
                             val overlapping = alertPolygons.filter { other ->
                                 other.feature != alertPolygon.feature &&
                                         isOverlap(alertPolygon.coordinates, other.coordinates)
                             }.map { it.feature }
 
+                            //If overlapping polygons exist, set overlapping to true and define selected alert to null
                             if (overlapping.isNotEmpty()) {
                                 viewModel.updateSelectedAlerts(overlapping + alertPolygon.feature)
                                 selectedAlert = null
                                 showOverlappingAlertsDialog = true
                             } else {
+                                //If no overlapping polygons, overlapping turns false and selected alert becomes the one clicked
                                 viewModel.updateSelectedAlerts(listOf(alertPolygon.feature))
                                 selectedAlert = alertPolygon.feature
                                 showOverlappingAlertsDialog = false
@@ -469,6 +474,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                         }
                     )
                 }
+                //shows overlapping list if there are overlapping ones
                 if (showOverlappingAlertsDialog && selectedAlerts.size > 1) {
                     OverlappingAlertList(
                         alerts = selectedAlerts,
@@ -482,6 +488,7 @@ fun MapView(viewModel: WeatherViewModel = viewModel(), homeScreenViewModel: Home
                     )
                 }
 
+                //show detaildialog for selected alert
                 if (selectedAlert != null) {
                     WarningDetailDialog(
                         feature = selectedAlert!!,
@@ -894,7 +901,6 @@ fun ToggleButtonForMarker(
     onToggle: (Boolean) -> Unit,
 ) {
     var isAddMarkerMode by remember { mutableStateOf(false) }
-
 
     Button(
         onClick = {

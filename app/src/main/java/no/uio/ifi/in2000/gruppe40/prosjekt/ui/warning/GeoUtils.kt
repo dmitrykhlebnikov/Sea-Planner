@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning
 
 import com.google.android.gms.maps.model.LatLng
 import no.uio.ifi.in2000.gruppe40.prosjekt.data.metalert.AlertPolygon
@@ -18,7 +18,7 @@ fun List<LatLng>.boundingBox(): BoundingBox {
     )
 }
 
-//in case of two or more warning polygons overlap
+//checks if two warnings overlap
 fun isOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
     val boxA = coordsA.boundingBox()
     val boxB = coordsB.boundingBox()
@@ -29,6 +29,7 @@ fun isOverlap(coordsA: List<LatLng>, coordsB: List<LatLng>): Boolean {
             boxA.bottom < boxB.top
 }
 
+//checks all existing warnings for overlap
 fun findOverlappingAlerts(alertPolygons: List<AlertPolygon>): List<Feature> {
     val overlapping = mutableListOf<Feature>()
     for (i in alertPolygons.indices) {

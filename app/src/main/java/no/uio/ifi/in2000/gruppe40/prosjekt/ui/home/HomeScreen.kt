@@ -50,7 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import kotlin.math.roundToInt
+
 
 @Composable
 fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScreenViewModel) {
@@ -160,7 +160,7 @@ fun HomeScreen(weatherviewModel: WeatherViewModel, homeScreenViewModel: HomeScre
                                     weatherviewModel.settZoomPosition(searchText, context)
                                     keyboardController?.hide()
                                     focusManager.clearFocus()
-                                    homeScreenViewModel.setSearchMode(false)
+                                    homeScreenViewModel.toggleSearchMode()
                                 }),
                                 colors = TextFieldDefaults.colors(
                                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
@@ -265,6 +265,6 @@ fun GribRangeSlider(
 
 // returns a double, limits amount of decimals to 1
 @SuppressLint("DefaultLocale")
-fun roundFloat(number: Float): Double {
-    return String.format("%.1f", number).toDouble()
+fun roundFloat(value: Float, decimals: Int = 1): String {
+    return "%.${decimals}f".format(value)
 }

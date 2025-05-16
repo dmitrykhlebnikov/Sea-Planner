@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.gruppe40.prosjekt.ui.notification
+package no.uio.ifi.in2000.gruppe40.prosjekt.ui.warning
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,11 +41,13 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun WarningScreen() {
 
+    //Local UI states for loading, error and selected warning
     var notifications by remember { mutableStateOf<List<Feature>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var selectedNotification by remember { mutableStateOf<Feature?>(null) }
 
+    //fetch data when composable is launched
     LaunchedEffect(Unit) {
         try {
             val result = MetalertRetrofit.api.getMetalerts()
@@ -57,6 +59,7 @@ fun WarningScreen() {
         }
     }
 
+    //shows loading, error or alerts based on state
     if (isLoading) {
         Text("Henter data...")
     } else if (errorMessage != null) {
@@ -66,36 +69,33 @@ fun WarningScreen() {
             modifier = Modifier.fillMaxSize().padding(16.dp),
             verticalArrangement = Arrangement.Top
         ) {
-            if (isLoading) {
-                Text("Henter data...")
-            } else if (errorMessage != null) {
-                Text("Error: $errorMessage")
-            } else {
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(notifications) { feature ->
-                        WarningCard(
-                            feature = feature,
-                            eventAwarenessName = feature.properties.eventAwarenessName,
-                            area = feature.properties.area,
-                            time = feature.properties.eventEndingTime,
-                            onClick = { selectedNotification = feature }
-                        )
-                    }
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(notifications) { feature ->
+                    WarningCard(
+                        feature = feature,
+                        eventAwarenessName = feature.properties.eventAwarenessName,
+                        area = feature.properties.area,
+                        time = feature.properties.eventEndingTime,
+                        onClick = { selectedNotification = feature }
+                    )
                 }
             }
         }
     }
 
+    //when an alert is selected, it shows the detail dialog
+    //when dismissed the detail dialog is closed
     selectedNotification?.let { feature ->
         WarningDetailDialog(
             feature = feature,
-            onDismiss = { selectedNotification = null } // Nullifies upon close
+            onDismiss = { selectedNotification = null }
         )
     }
 }
 
+//Defines look of an alert on the screen
 @Composable
 fun WarningCard(
     feature: Feature,
@@ -139,6 +139,7 @@ fun WarningCard(
 }
 
 
+//Dialog for selected alert with detailed description of alert
 @Composable
 fun WarningDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     AlertDialog(
@@ -146,6 +147,7 @@ fun WarningDetailDialog(feature: Feature, onDismiss: () -> Unit) {
         title = { Text(text = feature.properties.eventAwarenessName) },
         text = {
             Column (
+                //scrollable for long descriptions
                 modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp, max = 400.dp).verticalScroll(rememberScrollState())
             ){
                 Text(
@@ -194,6 +196,7 @@ fun WarningDetailDialog(feature: Feature, onDismiss: () -> Unit) {
                 Text(text = feature.properties.instruction)
             }
         },
+        //button to close dialog
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text("Lukk")
@@ -202,6 +205,7 @@ fun WarningDetailDialog(feature: Feature, onDismiss: () -> Unit) {
     )
 }
 
+//Formats dateTimeString to more readable form
 fun formatDateTime(dateTimeString: String?): String {
     return try {
         val parsedDate = ZonedDateTime.parse(dateTimeString)
@@ -212,6 +216,7 @@ fun formatDateTime(dateTimeString: String?): String {
     }
 }
 
+//Parse color description to Color values
 fun parseRiskMatrixColor(colorString: String?): Color {
     return when (colorString?.lowercase()) {
         "red" -> Color.Red
