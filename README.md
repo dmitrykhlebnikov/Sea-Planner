@@ -80,7 +80,7 @@ In the event that the map still does not show up, make sure to:
     +Compose
     +Debug Compose
     +Compose UI-testing
-    +Google Maps and related
+    +Google Maps Compose and related
     +Coil
     +Ktor
     +Retrofit and Gson
@@ -88,6 +88,7 @@ In the event that the map still does not show up, make sure to:
     +Logger
     +Local JAR-fil
     +Unit testing: junit, core-testing, mockito, mockk, 
+    +JGribX
 
 ## Contributing
 
